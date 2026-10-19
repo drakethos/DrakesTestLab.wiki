@@ -48,7 +48,7 @@ You are probably on an old build that only changed one of your two ids. Update t
 ## Friends cannot join
 
 - `[Server] OpenToFriends` must be `true` and the world must have been (re)started after you set it (press Reset). The Session tab shows what was applied.
-- If it says the server terms are not accepted: start the game normally once, choose Start Game, tick *Open server* and accept, then relaunch.
+- If it says the server terms are not accepted: start the game normally once, choose Start Game, tick *Open server* and accept, then start the game again.
 - A public listing needs a password of 5+ characters.
 - Guests do not need DrakesTestLab; they need the same Valheim version and any mods that change the world.
 

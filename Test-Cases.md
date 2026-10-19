@@ -6,7 +6,7 @@ A test case is a small JSON file that sets the whole test session up in one go: 
 
 ## Where they live and how to apply them
 
-- Folder: `BepInEx/config/DrakesTestLab/cases/` (**F9 > Cases > Open folder** opens it).
+- Folder: `BepInEx/config/DrakesTestLab/cases/` (**F9 > Cases > Copy folder path** copies it).
 - The mod ships eight cases and copies any that are missing into that folder. Your edits are never overwritten.
 - **Apply:** F9 > Cases > *Apply* next to the case.
 - **Auto-load:** *Auto-load* in the same row, or set `[Case] OnLoad = <file name without .json>` in the config. It is applied on every world load, after the arena is built.

@@ -26,7 +26,7 @@ It is a developer tool. Use a separate mod profile for testing, with the mod you
 
 ## Resetting
 
-- **Session > Reset world + player** relaunches the game; it comes back to a clean world and character.
+- **Session > Reset world + player** returns to the main menu inside the running game and loads straight back into a fresh world and character, with every mod still loaded. The mod never starts or relaunches another process.
 - Logging out of the game triggers the same reset (`[Menu] LogoutMeansReset`).
 - To keep what you built or your inventory across a restart, turn on **Keep world** and/or **Keep character** in the Session tab (config `[Save] KeepWorld`, `KeepCharacter`).
 - **Cases > Reset state now** clears rules, modes, inventory, skills, discovery, boss keys, test wards, play-as identity and time/weather *without* restarting.

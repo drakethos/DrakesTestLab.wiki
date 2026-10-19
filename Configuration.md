@@ -75,9 +75,7 @@ Every setting lives in `BepInEx/config/com.drakemods.testlab.cfg` (created on fi
 | `HotReloadEnabled` | `true` | Watch cfg file and reload on save. |
 | `HotReloadDebounceMs` | `500` | Debounce ms for cfg file watcher. |
 | `MenuKey` | `F9` | Key to open test control panel (Unity KeyCode name). |
-| `ValheimExePath` | `(empty)` | Optional full path to valheim.exe for hard reset. |
 | `PanelWritesConfig` | `true` | Panel toggles write back to cfg file. |
-| `SaveBeforeRestart` | `true` | Flush world save before hard reset. |
 
 ## [Menu]
 

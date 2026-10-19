@@ -65,7 +65,7 @@ Your position, biome, health, stamina, weight and the world's object count. Unde
 
 ## Mods
 
-Every loaded plugin with its version and GUID (copy button), and **Reload all mod configs**, **Open config folder**, **Open BepInEx log**.
+Every loaded plugin with its version and GUID (copy button), and **Reload all mod configs**, **Copy config folder path**, **Copy BepInEx log path**.
 
 ## Log
 
@@ -73,4 +73,4 @@ The BepInEx log live. Filter by errors, warnings and info, by source (each mod i
 
 ## Session
 
-Reset (restart), save, quit, re-bake the world template, the startup toggles (keep world / keep character, new characters start clean, dev commands, debug mode, skip intro, info overlay), UI scale, and a console box that runs any Valheim console command.
+Reset (back to the menu and into a fresh world), save, quit, re-bake the world template, the startup toggles (keep world / keep character, new characters start clean, dev commands, debug mode, skip intro, info overlay), UI scale, and a console box that runs any Valheim console command.
