@@ -14,6 +14,10 @@ A test case is a small JSON file that sets the whole test session up in one go: 
 
 Every field is optional: **a case only changes what it names**. Anything you leave out keeps its current value (after the optional reset).
 
+## File format
+
+Plain JSON. The mod uses its own small reader, so you can also use `// line` and `/* block */` comments and trailing commas. Field names are not case-sensitive. A field the mod does not know is reported in `BepInEx/LogOutput.log` as `Case '<name>': unknown field '...' (ignored)`, and a loaded case logs a summary line (`Loaded case 'x': 10 items, 3 skills, ...`), so a typo is easy to spot. Syntax errors show in the Cases tab and the log with the line and column.
+
 ## Value conventions
 
 | Convention | Meaning |
