@@ -2,7 +2,7 @@
 
 ## Install
 
-Install **DrakesTestLab** from Hexium with your mod manager (Gale, r2modman). It needs **BepInEx Pack for Valheim** and **Jotunn**; the manager installs them for you. It does not depend on any other DrakeMods mod.
+Install **DrakesTestLab** from Hexium with your mod manager (Gale, r2modman). It needs only **BepInEx Pack for Valheim**; the manager installs it for you. There is no Jotunn or other library dependency, and no other DrakeMods mod is needed.
 
 It is a developer tool. Use a separate mod profile for testing, with the mod you are developing plus DrakesTestLab.
 
@@ -45,7 +45,7 @@ The game logs straight into the world, skipping the Start Game screen where you 
 Good to know:
 
 - The game asks you to accept its server terms the first time you open a server. That has to be done once by you, through the normal main menu (Start Game, tick *Open server*). Until then the mod leaves the world closed and says so in the log and in the Session tab.
-- Guests need the same Valheim version and the same mods as you. **Copy mod + version list for guests** in the Session tab puts the list on your clipboard.
+- **Guests do not need DrakesTestLab.** Nothing it does is synced over the network. They need the same Valheim version, and the same mods only for mods that add or change content in the world. **Copy mod + version list for guests** in the Session tab puts your list on the clipboard.
 - The Session tab shows what was applied this launch and who is online. Cheats and the toolbox stay host-only.
 - With *Keep world* off the world is rebuilt on every launch, so guests are dropped on a reset; ask them to rejoin.
 
