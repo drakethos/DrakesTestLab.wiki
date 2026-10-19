@@ -1,0 +1,76 @@
+# The toolbox (F9)
+
+Press **F9** (config `[Dev] MenuKey`). The window can be dragged; `[Dev] UiScale` scales it. Most buttons run the same logic the console commands use, so they work with the dev commands the mod switches on for you.
+
+## World
+
+![World tab](https://raw.githubusercontent.com/drakethos/DrakesTestLab/main/docs/images/toolbox-world.png)
+
+- **Time of day:** slider and *Freeze time at slider value*; quick buttons Midnight, Dawn, Morning, Noon, Dusk; skip +1 hour / +6 hours / +1 day or sleep to morning.
+- **Game speed:** slider, Pause / 1x / 3x.
+- **Weather:** every environment the game has; *Automatic weather*; calm or storm wind.
+- **Random events:** start any event, or stop the current one.
+- **World keys and map:** *Unlock all pieces*, *Unlock all recipes*, set/remove/list/reset keys by name, explore or reset the map.
+
+## Player
+
+- **Modes:** god, ghost (no aggro), fly, no build cost, creatures hostile, infinite stamina; heal, empty stomach, free-fly camera.
+- **Kits:** builder kit, combat kit, clear inventory, reset character data.
+- **Skills:** pick a skill, raise by a set amount, max it, or max all skills.
+- **Teleport:** to X,Z (you land on the ground there), to world origin, save the current position and return to it.
+
+## Lab
+
+![Lab tab](https://raw.githubusercontent.com/drakethos/DrakesTestLab/main/docs/images/toolbox-lab.png)
+
+- **Crafting stations:** *super stations* on/off, level `-` / `+` / Max (7). With them on, every station is that level and ignores the roof and fire requirements.
+- **Recipe and build cost:** multiplier slider with Free / Half / Normal / Double.
+- **Carry weight:** set any value (e.g. 9999) or reset to vanilla.
+- **Vitals:** pin max health, stamina and eitr; fill all; run speed and jump height multipliers.
+- **Discovery:** discover everything, forget everything, or discover everything up to a biome (Meadows ... Ashlands: items, recipes and stations).
+- **Test arena:** radius, find flat ground and build, flatten and build here, flatten only, go to arena, rebuild at the remembered spawn; plus the arena-only building rule.
+- **Vanilla no-build zones:** Vanilla / Off / Scaled (multiplier or fixed radius). See [[How It Works]].
+- **Fall damage:** multiplier, *auto-safe* (never hurt by a height you can jump) and extra safe metres.
+- **Fire and fuel:** infinite fuel, refuel everything now, give wood / coal / resin.
+- **Bosses:** per boss *Defeat* (world key + guardian power + trophy), *Undo*, *Hook in nearest stone*; defeat all or clear all boss keys.
+- **Reset all test rules** returns every rule above to vanilla.
+
+### Crafting helper
+
+![Crafting helper](https://raw.githubusercontent.com/drakethos/DrakesTestLab/main/docs/images/craft-helper.png)
+
+A small panel appears beside the crafting window and the build menu: station level `+` / `-`, cost multiplier, and **Give materials for this** for the selected recipe or piece.
+
+## Cases
+
+Apply, auto-load and reset test cases. See [[Test Cases]].
+
+![Cases tab](https://raw.githubusercontent.com/drakethos/DrakesTestLab/main/docs/images/cases-tab.png)
+
+## Wards
+
+The ward test bench and *Play as*. See [[Wards and Play As]].
+
+## Spawn
+
+![Spawn tab](https://raw.githubusercontent.com/drakethos/DrakesTestLab/main/docs/images/toolbox-spawn.png)
+
+Quick creature buttons, plus search across creatures, items, pieces or everything. Choose amount, creature level and item quality, then **Spawn in front of me**, **Give to inventory** or **Copy name**. Clean-up buttons kill or tame nearby creatures and remove dropped items.
+
+## Inspect
+
+![Inspect tab](https://raw.githubusercontent.com/drakethos/DrakesTestLab/main/docs/images/toolbox-inspect.png)
+
+Your position, biome, health, stamina, weight and the world's object count. Under *Looking at* it shows the object in your crosshair: prefab name, components, ZDO id and owner, creature or structure health. Buttons: copy the prefab name, send it to the Spawn tab, or destroy it. **Dump piece data** writes a report of roof, wall, floor, beam and pole pieces (collider tags, sizes, slope) to `config/DrakesTestLab/piece-dump.txt`.
+
+## Mods
+
+Every loaded plugin with its version and GUID (copy button), and **Reload all mod configs**, **Open config folder**, **Open BepInEx log**.
+
+## Log
+
+The BepInEx log live. Filter by errors, warnings and info, by source (each mod is its own source, so a mod's errors are one click away) and by text. Click a line to copy it. The tab title shows the error count.
+
+## Session
+
+Reset (restart), save, quit, re-bake the world template, the startup toggles (keep world / keep character, new characters start clean, dev commands, debug mode, skip intro, info overlay), UI scale, and a console box that runs any Valheim console command.

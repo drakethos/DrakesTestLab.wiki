@@ -1,0 +1,57 @@
+# Troubleshooting
+
+Always check `BepInEx/LogOutput.log` (or the F9 **Log** tab) first. Lines from the mod are prefixed `[DrakesTestLab]`.
+
+## The game stays on the main menu
+
+- Look for `FastBoot waiting on ...` warnings. They say what is missing (world or character file, list not refreshed).
+- `Bootstrap Enabled = false` in `[Bootstrap]` turns the whole fast boot off.
+- `FailOpenToMenu = true` (default) leaves the menu usable if fast boot fails.
+
+## Loading takes a long time
+
+The world should load from a ready-made folder in seconds. A long wait with location-placement messages means the world was regenerated: check that `Assets/Presets/templates/TestLab/` exists in the plugin folder and contains `_manifest.txt`. You can rebuild it with **Session > Re-bake blank world template**.
+
+## The house or stations are missing
+
+- `[Arena] BuildHouse` must be `true`, and no `[Case] OnLoad` case may override `arena`.
+- The log lists missing prefabs (`Test house: prefabs not found...`) and per-station cover results (`Station '...': underRoof=..., cover=...`).
+- With *Keep world* on, the house is not rebuilt if one already exists.
+
+## "Station requires a roof / is too exposed"
+
+Turn super stations **off** to test the real rule and read the station cover lines in the log. See [[How It Works]].
+
+## Cauldron, ketill or spit does not work
+
+They need to be standing in a lit fire. Press **Lab > Refuel all fires now** (or enable *Infinite fuel*). Fires that were put out by rain under an open roof need refuelling and relighting.
+
+## Cheats do nothing
+
+Dev commands must be on (`[TestControls] AutoEnableDevCommands`, default on). The Player tab shows a warning and an *Enable dev commands* button when they are off.
+
+## Test case did nothing
+
+- Run it from **Cases > Apply** and read the status line under the list.
+- A JSON syntax error is logged (`Case '...' could not be read`).
+- Prefab names must be exact (`SwordBronze`, not `Bronze Sword`).
+- Lists of objects (items, skills, spawns, wards) must be real JSON arrays of objects.
+
+## Ward access looks half-and-half
+
+You are probably on an old build that only changed one of your two ids. Update the mod; *Play as* changes both. See [[Wards and Play As]].
+
+## The game "crashed" after a bake
+
+**Re-bake blank world template** quits the game by itself when it is finished. Launch again.
+
+## Friends cannot join
+
+- `[Server] OpenToFriends` must be `true` and the world must have been (re)started after you set it (press Reset). The Session tab shows what was applied.
+- If it says the server terms are not accepted: start the game normally once, choose Start Game, tick *Open server* and accept, then relaunch.
+- A public listing needs a password of 5+ characters.
+- Guests need the same Valheim version and mods.
+
+## Reporting a bug
+
+Open an issue at https://github.com/drakethos/DrakesTestLab/issues with your `BepInEx/LogOutput.log`, what you did, and which other mods you run.
