@@ -3,6 +3,7 @@
 - [[Home]]
 - [[Getting Started]]
 - [[Toolbox]]
+- [[Automation]]
 - [[Test Cases]]
 - [[Configuration]]
 - [[Wards and Play As]]

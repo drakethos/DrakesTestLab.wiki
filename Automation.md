@@ -1,0 +1,219 @@
+# Automated tests
+
+DrakesTestLab can run tests for your mods by itself: set up the world, do things (spawn, interact, click buttons, press keys, call mod code), check the result, and write a report. Run them from **F9 > Tests**, one step at a time while you watch, or completely unattended on launch.
+
+## Suites
+
+A **suite** is a folder per mod in `BepInEx/config/DrakesTestLab/suites/`:
+
+```
+suites/
+  DrakesRenameIt/
+    suite.json          which mods, config overrides, shared setup
+    rename-paper.json   one test
+    owner-locked.json
+  _TEMPLATE/            folders starting with _ are ignored (copy this one to start)
+```
+
+The mod ships `DrakesTestLab-SelfTest` (it tests the runner itself) and `_TEMPLATE` (every step and check, with comments). Shipped files are copied into the config folder when missing; your edits are never overwritten.
+
+Files are JSON with `//` and `/* */` comments and trailing commas allowed. Field names are not case-sensitive.
+
+### suite.json
+
+| Field | Meaning |
+|---|---|
+| `name`, `description` | Shown in the Tests tab |
+| `requireMods` | `[{ "guid": "...", "minVersion": "1.2.0" }]`. The suite is skipped, with the reason shown, if a mod is missing or older |
+| `configOverrides` | `[{ "guid", "section", "key", "value" }]`. Set on that mod's live config before the suite runs, restored afterwards |
+| `setup` | Shared starting state for every test, in the [[Test Cases]] format (items, skills, wards, playAs, bosses, rules, time...) |
+| `resetBetweenTests` | Default `true`: reset inventory, skills, discovery, boss keys, wards, identity and rules before each test |
+| `tests` | Optional explicit order of test file names; otherwise alphabetical |
+
+### A test file
+
+| Field | Meaning |
+|---|---|
+| `name`, `description` | Shown in the Tests tab |
+| `setup` | Extra starting state for this test (test-case format), applied after the suite setup |
+| `steps` | What the runner does, in order. A step that cannot be done fails the test straight away |
+| `asserts` | What must be true at the end. Every one is checked and reported |
+| `manualOnly` | `true` = skipped in unattended runs (for tests with a `checkpoint`) |
+| `timeout` | Seconds for this test (default `[Automation] TestTimeout`) |
+
+Example:
+
+```json
+{
+  "name": "chest-opens",
+  "steps": [
+    { "do": "spawn", "prefab": "piece_chest_wood", "dz": 2.5, "owner": "me", "as": "chest" },
+    { "do": "face", "target": "chest" },
+    { "do": "interact", "target": "chest" },
+    { "do": "wait", "until": { "check": "uiVisible", "name": "InventoryGui" }, "timeout": 5 },
+    { "do": "closeUi" }
+  ],
+  "asserts": [
+    { "check": "owner", "target": "chest", "expect": "me" },
+    { "check": "noErrors" }
+  ]
+}
+```
+
+## Targets and positions
+
+- **Targets:** a name you gave something with `"as"` (e.g. `"chest"`), otherwise the nearest object of that prefab within 80 m.
+- **Positions:** `x`/`z` (world), or `dx`/`dz` relative to the player (`dz` = metres in front, `dx` = metres to the right).
+- **People:** `me`, `Alice`, `Amy`, `Bob`, `Carol`, any name (gets a stable made-up id), or `Name:12345`.
+
+Everything a test spawns is removed when it ends, unless the step says `"keep": true`.
+
+## Steps
+
+| Step | Fields | Does |
+|---|---|---|
+| `teleport` | `x`/`z`, `dx`/`dz`, or `to` (+ `distance`) | Moves you. Short hops are instant; long ones use the game teleport |
+| `face` | `target` or `x`/`z`, `dx`/`dz` | Turns you and your view towards it |
+| `wait` | `seconds`, or `until` (a check) + `timeout` | Waits; with `until`, fails if the check never becomes true |
+| `spawn` | `prefab`, position, `count`, `level`, `yaw`, `owner`, `as`, `keep`; wards: `enabled`, `permitted`, `radius` | Places objects, building pieces (with an owner), creatures or wards |
+| `give` | `prefab`, `count`, `quality`, `equip` | Adds items to the inventory |
+| `clearInventory` | | Unequips and empties the inventory |
+| `playAs` | `who`, `look` | Become another player (see [[Wards and Play As]]); `me` switches back |
+| `console` | `command` | Runs a console command |
+| `case` | `name` | Applies a test case from the cases folder |
+| `setConfig` | `guid`, `section`, `key`, `value` | Sets any mod's config value (restored when the suite ends) |
+| `interact` | `target`, `alt`, `hold` | Uses the object, as if you pressed E on it |
+| `click` | `button` | Clicks a visible button (or flips a toggle) found by object name, label text or path |
+| `toggle` | `name`, `value` | Sets a toggle |
+| `type` | `field`, `text` | Types into a text field |
+| `pressKey` | `button` (game button: `Use`, `Inventory`, `Jump`, `Attack`...) or `key` (Unity key name), `frames` | A fake key press the game reads as real input |
+| `closeUi` | | Closes the inventory / text input windows |
+| `invoke` | `method` (`Namespace.Type.Method`), `args` | Calls a static method; its return value becomes `lastResult` |
+| `hook` | `name`, `args`, `as` | Calls a **test hook** a mod exposes (below) |
+| `destroy` | `target` | Removes an object |
+| `reset` | | The test-state reset |
+| `checkpoint` | `message` | Pauses and asks the tester Pass / Fail (recorded as a check; skipped unattended) |
+| `screenshot` | `name` | Saves a screenshot into the results folder |
+| `log` | `message` | Adds a line to the report |
+
+## Checks (asserts)
+
+| Check | Fields | Passes when |
+|---|---|---|
+| `hasItem` | `prefab`, `count` (at least, default 1), `quality`, `data` `{ key: value or "*" }` | You carry it (custom data covers mods that store data on items) |
+| `noItem` | `prefab` | You don't carry it |
+| `equipped` | `prefab` | It is equipped |
+| `globalKey` | `key`, `expect` | The world key is set (or not) |
+| `objectNear` | `target`, `radius`, position, `count` or `expect` | Objects are (or are not) nearby |
+| `owner` | `target`, `expect` | The building piece's creator is that person |
+| `zdo` | `target`, `key`, compare | A saved value on the object matches |
+| `uiVisible` | `name`, `expect` | A window is open: `InventoryGui`, `Menu`, `TextInput`, `Console`, `Map`, `Store`, or any object or button name |
+| `uiText` | `name`, compare | A text on screen matches |
+| `logContains` | `text`, `source`, `expect` | The log has a matching line since the test started |
+| `noErrors` | `source` (optional) | No errors in the log since the test started (from that mod, or anyone) |
+| `config` | `guid`, `section`, `key`, compare | A mod's config value matches |
+| `skill` | `name`, `min` / `max` / `expect` | Skill level in range |
+| `stat` | `name` (`health`, `maxHealth`, `stamina`, `maxStamina`, `eitr`, `weight`, `carryWeight`), range | Value in range |
+| `position` | `x`/`z` or `target`, `radius` | You are near it |
+| `guardianPower` | compare | Your guardian power matches |
+| `wardAccess` | `expect` | The game's ward access check at your position |
+| `lastResult` | compare | The last `invoke` / `hook` result matches |
+| `hook` | `name`, `args`, compare (optional) | A test hook returns the expected value, or anything truthy |
+
+**Compare** fields: `expect` (equals; numbers compared as numbers), `contains`, `min`, `max`.
+
+`wait` with `until` doubles as a check in the middle of the steps (it fails the test if the condition never comes true).
+
+## Test hooks (for mod authors)
+
+A test hook is a function your mod exposes so tests can set up special states or ask questions the generic checks cannot: "spawn a paper already written by Bjorn", "can the current player rename this?", "how many locks does this chest have?". **Your mod does not need DrakesTestLab** (no reference, no dependency) for either way.
+
+**1. Attribute (recommended).** Declare your own tiny attribute class named `TestHookAttribute` (DrakesTestLab finds it by name) and put it on static methods:
+
+```csharp
+// anywhere in your mod
+[AttributeUsage(AttributeTargets.Method)]
+internal sealed class TestHookAttribute : Attribute
+{
+    public TestHookAttribute(string name) => Name = name;
+    public string Name { get; }
+}
+
+internal static class RenameItTestHooks
+{
+    [TestHook("renameit.spawnPaper")]
+    private static GameObject SpawnPaper(string text, string owner, Vector3 position)
+    {
+        // place a paper with this text, owned by 'owner', and return it
+    }
+
+    [TestHook("renameit.canRename")]
+    private static bool CanRename(GameObject target, Player player) => /* your real permission check */;
+}
+```
+
+**2. Registration.** Call `DrakesTestLab.TestHooks.Register("name", args => ...)`, directly or through reflection if you want a soft dependency. Args arrive as parsed JSON (strings, doubles, bools, lists, dictionaries).
+
+**Parameters** are filled by name from the step's `args`:
+
+| Parameter type | Filled with |
+|---|---|
+| `string`, numbers, `bool`, enums | The arg of the same name, converted |
+| `GameObject` | The object for a tag (`"as"`) or prefab name in that arg |
+| `Vector3` | `x`/`z` or `dx`/`dz` from the args (default 3 m in front of you) |
+| `Player` | The local player |
+| `Dictionary<string, object>` | All args |
+| optional parameters | Their default when the arg is missing |
+
+The return value becomes `lastResult`; a returned `GameObject` can be tagged with `"as"`. Throw an exception to fail the step with your message.
+
+Using them:
+
+```json
+{ "do": "hook", "name": "renameit.spawnPaper", "args": { "text": "Hello", "owner": "Bjorn", "dz": 2 }, "as": "paper" },
+{ "do": "playAs", "who": "Bob" },
+{ "check": "hook", "name": "renameit.canRename", "args": { "target": "paper" }, "expect": false }
+```
+
+Hooks without a name in the attribute are called `<plugin GUID>.<MethodName>`. **F9 > Tests** lists every hook it found. DrakesTestLab registers `testlab.echo` and `testlab.inventoryCount` as examples.
+
+## Running
+
+**F9 > Tests:**
+
+- **Run all**, **Run suite**, **Run** (one test), **Re-run failed**, **Stop** (`F6`).
+- **Step mode:** waits for **Next step** (`F7`) before every step, so you can watch and debug.
+- **Delay between steps:** slow a run down to watch it.
+- Each test shows PASS / FAIL / SKIP, the reason, and **Details** (every check and the step log).
+- Tests run with the toolbox closed so the game takes input; a status bar shows progress. A `checkpoint` reopens the toolbox for your answer.
+
+**UI picker:** turn it on in the Tests tab, close the toolbox, hover any game button or window and press `F8`. Its name goes to the clipboard, ready for a `click` step or a `uiVisible` check.
+
+## Unattended runs
+
+Set in `com.drakemods.testlab.cfg`:
+
+```ini
+[Automation]
+RunOnLaunch = all          # or DrakesRenameIt,LockSmith (suite folder names)
+QuitWhenDone = true        # quit with exit code 0 (all passed) or 1 (something failed)
+StepDelay = 0
+```
+
+Start the game normally: it loads the test world, runs the suites, writes the results and quits. Manual-only tests are skipped and checkpoints are recorded as skipped. A script or a scheduled task can launch the game and read the results. The mod itself never starts programs.
+
+## Results
+
+`BepInEx/config/DrakesTestLab/results/`:
+
+- `results-<date>.json` and `latest.json`: every test with status, reason, time, each check and the step log.
+- `latest.md`: a readable table.
+- `<suite>_<test>_failure_<time>.png`: a screenshot when a test fails (`[Automation] ScreenshotOnFailure`).
+
+## Tips
+
+- Prefer `teleport` and direct steps over walking: they are exact every time.
+- Use `wait` + `until` instead of fixed waits wherever something takes a moment.
+- Add `{ "check": "noErrors", "source": "YourMod" }` to every test: it catches most regressions for free.
+- Keep suite `setup` small and put test-specific state in each test's `setup`.
+- When a game or mod update renames a button, use the UI picker to find the new name.

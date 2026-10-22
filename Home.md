@@ -10,6 +10,7 @@ A **QA bench for Valheim modders**. Launch the game and it skips the menus, wipe
 |---|---|
 | [[Getting Started]] | Install, what happens on launch, hotkeys, resetting |
 | [[Toolbox]] | Every tab of the F9 toolbox, button by button |
+| [[Automation]] | Automated tests: suites per mod, steps, checks, test hooks for mod authors, unattended runs |
 | [[Test Cases]] | The JSON test case format: every field, defaults, order of operations, shipped cases |
 | [[Configuration]] | Every config key, its default and what it does |
 | [[Wards and Play As]] | The ward test bench and playing as another player |

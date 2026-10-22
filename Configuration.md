@@ -26,6 +26,19 @@ Every setting lives in `BepInEx/config/com.drakemods.testlab.cfg` (created on fi
 | `PersistentWorldName` | `TestWorldPersistent` | World file basename copied from TemplateWorldFile for Persistent mode. Empty = TestWorldPersistent. |
 | `PersistentCharacterName` | `BjornPersistent` | Character file basename copied from TemplateCharacterFile for Persistent mode. Empty = BjornPersistent. |
 
+## [Automation]
+
+| Key | Default | What it does |
+|---|---|---|
+| `RunOnLaunch` | `(empty)` | Run automated test suites by themselves once the world is ready: empty = off, all = every suite, or suite folder names separated by commas. |
+| `QuitWhenDone` | `true` | After a RunOnLaunch run, quit the game with exit code 0 (all passed) or 1 (something failed). Results are in config/DrakesTestLab/results. |
+| `StepDelay` | `0.25` | Pause in seconds between test steps (0 = as fast as possible; raise it to watch). |
+| `ScreenshotOnFailure` | `true` | Save a screenshot into the results folder when a test fails. |
+| `TestTimeout` | `120` | Seconds a single test may take before it fails (a test can set its own \"timeout\"). |
+| `PickerKey` | `F8` | With the UI picker on, this key copies the name of the game button or window under the mouse. |
+| `NextStepKey` | `F7` | In step mode, run the next test step. |
+| `StopTestsKey` | `F6` | Stop the running tests. |
+
 ## [Server]
 
 | Key | Default | What it does |
