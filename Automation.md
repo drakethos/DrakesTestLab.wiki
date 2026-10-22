@@ -303,7 +303,9 @@ Start the game normally: it loads the test world, runs the suites, writes the re
 
 It starts Valheim through Steam with that mod profile and the `-testlab-run` switches (your config is not touched), waits, prints the results and exits with **0** (all passed), **1** (a test failed), **2** (could not start: profile missing, or the game is already running) or **3** (timed out / no results). It never stops a game you started yourself.
 
-**After every build (DrakeMods suite):** builds can run a mod's suite as soon as it is deployed, and fail the build when a test fails:
+**Suites live in the mod's repository** (`Tests/suites/<Suite>/`, plus `Tests/gen_*.py` if the suite is generated). DrakeMods builds copy them into each test profile's `config/DrakesTestLab/suites/` after every local deploy (regenerating first), so the in-house test profile always has the current tests. `Tests/` is never packaged into the mod; turn the copy off with `-p:DeployTestLabSuites=false`.
+
+**After every build (DrakeMods suite):** builds can also run a mod's suite as soon as it is deployed, and fail the build when a test fails:
 
 ```powershell
 dotnet msbuild DrakesRenameIt.csproj -p:RunTestLabSuites=true                      # suite named after the mod
