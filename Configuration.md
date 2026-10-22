@@ -55,6 +55,9 @@ Every setting lives in `BepInEx/config/com.drakemods.testlab.cfg` (created on fi
 | `NoBuildZones` | `Off` | Vanilla = keep the game's no-build zones around the spawn temple/altars. Off = build anywhere. Scaled = use NoBuildScale / NoBuildRadius. |
 | `NoBuildScale` | `1` | Scaled mode: multiplier for every no-build zone radius (0.5 half, 2 double). |
 | `NoBuildRadius` | `0` | Scaled mode: if above 0, every no-build zone uses exactly this radius (metres). |
+| `HideUnlockPopups` | `true` | Hide the 'New crafting recipe / item / station' pop-ups (noise when the test house is built). Tests can still check them with unlockShown. |
+| `HideTutorials` | `true` | Hide the raven (Hugin) tutorial pop-ups. Tests can still check them with the message check. |
+| `AutoDiscovery` | `true` | Off = picking items up no longer teaches materials and recipes; only the toolbox and test cases discover things. |
 | `FallDamageMultiplier` | `1` | 1 = vanilla fall damage, 0 = none. |
 | `FallAutoSafe` | `true` | With a raised jump multiplier, falls up to the height you can jump do no damage. |
 

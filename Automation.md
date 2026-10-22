@@ -82,8 +82,8 @@ Everything a test spawns is removed when it ends, unless the step says `"keep": 
 | `console` | `command` | Runs a console command |
 | `case` | `name` | Applies a test case from the cases folder |
 | `setConfig` | `guid`, `section`, `key`, `value` | Sets any mod's config value (restored when the suite ends) |
-| `interact` | `target`, `alt`, `hold` | Uses the object, as if you pressed E on it |
-| `click` | `button` | Clicks a visible button (or flips a toggle) found by object name, label text or path |
+| `interact` | `target`, `alt`, `hold` | Uses the object, as if you pressed E on it. The game's answer becomes `lastResult` (`false` when a ward or lock refused) |
+| `click` | `button` | Clicks a visible button (or flips a toggle) found by object name, label text or path. Works on Unity UI windows (the game, Jotunn) and UI Toolkit windows |
 | `toggle` | `name`, `value` | Sets a toggle |
 | `type` | `field`, `text` | Types into a text field |
 | `pressKey` | `button` (game button: `Use`, `Inventory`, `Jump`, `Attack`...) or `key` (Unity key name), `frames` | A fake key press the game reads as real input |
@@ -119,8 +119,17 @@ Everything a test spawns is removed when it ends, unless the step says `"keep": 
 | `wardAccess` | `expect` | The game's ward access check at your position |
 | `lastResult` | compare | The last `invoke` / `hook` result matches |
 | `hook` | `name`, `args`, compare (optional) | A test hook returns the expected value, or anything truthy |
+| `message` | `contains`, `kind` (`Center`, `TopLeft`, `Unlock`, `Tutorial`), `expect` | A message was shown on screen since the test started (e.g. "You are not allowed") |
+| `unlockShown` | `contains`, `expect` | A "new recipe / item / station" pop-up came up, even while pop-ups are hidden |
+| `hoverText` | `target`, compare | The object's hover text (what you see when you look at it) matches |
+| `containerHas` | `target`, `prefab` (optional), `count` (at least) or `expect` | A chest or other container holds it |
+| `uiEnabled` | `name`, `expect` | A button / toggle / field can be used right now (not greyed out) |
 
 **Compare** fields: `expect` (equals; numbers compared as numbers), `contains`, `min`, `max`.
+
+Messages, unlock pop-ups and tutorials are recorded even when they are hidden, so a test can check them without them cluttering the screen.
+
+`uiVisible`, `uiText`, `uiEnabled`, `click`, `toggle` and `type` look in Unity UI first (the game and Jotunn menus) and then in UI Toolkit windows. Jotunn is not needed: its menus are ordinary Unity UI.
 
 `wait` with `until` doubles as a check in the middle of the steps (it fails the test if the condition never comes true).
 
@@ -200,7 +209,38 @@ QuitWhenDone = true        # quit with exit code 0 (all passed) or 1 (something 
 StepDelay = 0
 ```
 
+Or pass them on the command line instead (nothing in the config changes):
+
+| Switch | Meaning |
+|---|---|
+| `-testlab-run all` or `-testlab-run "SuiteA,SuiteB"` | Run these suites once the test world is up. Quits when done unless `-testlab-stay` |
+| `-testlab-stay` | Keep the game open after the run |
+| `-testlab-quit` | Quit when done (also for `RunOnLaunch` from the config) |
+| `-testlab-delay 0.5` | Seconds between steps |
+
 Start the game normally: it loads the test world, runs the suites, writes the results and quits. Manual-only tests are skipped and checkpoints are recorded as skipped. A script or a scheduled task can launch the game and read the results. The mod itself never starts programs.
+
+## From the command line (no clicking)
+
+`tools/Run-TestLabSuites.ps1` in the DrakesTestLab repository runs suites without touching the game yourself:
+
+```powershell
+.\tools\Run-TestLabSuites.ps1                                  # every suite, Gale profile drakeTest
+.\tools\Run-TestLabSuites.ps1 -Suites "DrakesRenameIt,LockSmith"
+.\tools\Run-TestLabSuites.ps1 -ProfilePath "$env:APPDATA\r2modmanPlus-local\Valheim\profiles\drakeTest"
+.\tools\Run-TestLabSuites.ps1 -Stay -StepDelay 0.5            # watch it, leave the game open
+```
+
+It starts Valheim through Steam with that mod profile and the `-testlab-run` switches (your config is not touched), waits, prints the results and exits with **0** (all passed), **1** (a test failed), **2** (could not start: profile missing, or the game is already running) or **3** (timed out / no results). It never stops a game you started yourself.
+
+**After every build (DrakeMods suite):** builds can run a mod's suite as soon as it is deployed, and fail the build when a test fails:
+
+```powershell
+dotnet msbuild DrakesRenameIt.csproj -p:RunTestLabSuites=true                      # suite named after the mod
+dotnet msbuild DrakesRenameIt.csproj -p:RunTestLabSuites=true -p:TestLabSuites=all
+```
+
+Requirements: Steam running and a desktop session on the PC (Valheim needs a GPU), so it runs on your machine, not on GitHub's servers.
 
 ## Results
 
@@ -209,6 +249,18 @@ Start the game normally: it loads the test world, runs the suites, writes the re
 - `results-<date>.json` and `latest.json`: every test with status, reason, time, each check and the step log.
 - `latest.md`: a readable table.
 - `<suite>_<test>_failure_<time>.png`: a screenshot when a test fails (`[Automation] ScreenshotOnFailure`).
+
+## Quiet switches
+
+Building the test house discovers every station, which normally floods the screen with "new recipe" pop-ups. **F9 > Lab > Noise** and `[Rules]` in the config:
+
+| Setting | Default | Does |
+|---|---|---|
+| `HideUnlockPopups` | on | Hides the "new recipe / item / station" pop-ups (still recorded for `unlockShown`) |
+| `HideTutorials` | on | Hides the raven tutorials (still recorded for `message`) |
+| `AutoDiscovery` | on | Off = picking items up no longer teaches recipes; only the toolbox and cases discover things |
+
+A test case or a suite `setup` can set them per test: `"hideUnlockPopups": 0` shows the pop-ups, `"autoDiscovery": 0` turns discovery off (`-1` or left out = keep the current setting). To test that a pickup teaches a recipe, leave the pop-ups hidden and check with `unlockShown`.
 
 ## Tips
 
