@@ -34,6 +34,7 @@ Every setting lives in `BepInEx/config/com.drakemods.testlab.cfg` (created on fi
 | `QuitWhenDone` | `true` | After a RunOnLaunch run, quit the game with exit code 0 (all passed) or 1 (something failed). Results are in config/DrakesTestLab/results. |
 | `StepDelay` | `0.25` | Pause in seconds between test steps (0 = as fast as possible; raise it to watch). |
 | `Screenshots` | `Failures` | Screenshots saved with the results: Off, Failures (a test that failed), or Always (proof of every test's end state). Off Failures Always |
+| `KeepRuns` | `5` | How many runs' screenshot folders (results/run-<date>) to keep; older ones are deleted when a run starts. 0 = keep all. |
 | `TestTimeout` | `120` | Seconds a single test may take before it fails (a test can set its own \"timeout\"). |
 | `PickerKey` | `F8` | With the UI picker on, this key copies the name of the game button or window under the mouse. |
 | `NextStepKey` | `F7` | In step mode, run the next test step. |

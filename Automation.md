@@ -264,7 +264,7 @@ Everything goes to `BepInEx/config/DrakesTestLab/results/` in the profile (Gale:
 - **`latest.html`**: open it in any browser. Every test with PASS / FAIL, each check, the step log and the screenshots; failed tests open first, and a box shows only failures. `report-<date>.html` keeps each run.
 - `latest.json` and `results-<date>.json`: the same for scripts (status, reason, time, checks, steps, screenshot paths).
 - `latest.md`: a short table.
-- `run-<date>/`: that run's screenshots.
+- `run-<date>/`: that run's screenshots. PNGs are about 2 MB each, so only the newest `[Automation] KeepRuns` (default 5) runs are kept.
 
 ### Screenshots (proof mode)
 
