@@ -23,6 +23,8 @@ suites/
     suite.json          which mods, config overrides, shared setup
     rename-paper.json   one test
     owner-locked.json
+    _blocks/            reusable step blocks, one per file (subfolders are never read as tests)
+  _Shared/              files several suites include (blocks, config baseline)
   _TEMPLATE/            folders starting with _ are ignored (copy this one to start)
 ```
 
@@ -40,6 +42,8 @@ Files are JSON with `//` and `/* */` comments and trailing commas allowed. Field
 | `setup` | Shared starting state for every test, in the [[Test Cases]] format (items, skills, wards, playAs, bosses, rules, time...) |
 | `resetBetweenTests` | Default `true`: reset inventory, skills, discovery, boss keys, wards, identity and rules before each test |
 | `tests` | Optional explicit order of test file names; otherwise alphabetical |
+| `blocks` | Reusable steps the tests call with a `use` step. See [Blocks](#blocks-shared-steps) |
+| `include` | A path or list of paths to files (or block folders) to pull in. See [Include](#include) |
 
 ### A test file
 
@@ -71,6 +75,56 @@ Example:
 }
 ```
 
+## Blocks (shared steps)
+
+When several tests repeat the same steps, put them in a **block** and call it with a `use` step. Blocks live in `suite.json` under `"blocks"`, in the suite's `_blocks/` folder (one file per block, named after the file), or in an included file.
+
+```json
+"blocks": {
+  "writePage": {
+    "params": { "desc": null, "blanks": 1 },
+    "steps": [
+      { "do": "give", "prefab": "Drakes_PieceOfPaper", "count": "{{blanks}}" },
+      { "do": "hook", "name": "renameit.edit", "args": { "prefab": "Drakes_PieceOfPaper", "op": "name", "text": "{{text}}" }, "expect": true, "stop": true },
+      { "if": "{{desc}}", "do": "hook", "name": "renameit.edit", "args": { "prefab": "Drakes_Paper_Written", "op": "desc", "text": "{{desc}}" }, "expect": true }
+    ]
+  }
+}
+```
+
+In a test:
+
+```json
+{ "do": "use", "block": "writePage", "args": { "text": "Shared Page", "desc": "Hello" } }
+{ "do": "use", "block": "writePage", "text": "Private Page" }
+```
+
+- **`{{name}}`** is replaced by the argument in every string of the block. A string that is only `"{{name}}"` keeps the argument's type, so `"count": "{{blanks}}"` stays a number.
+- **`params`** gives defaults. A param with no default is required: leaving it out fails the test with "block 'writePage' needs "text"". A `null` default makes it optional: empty inside text, and a key that is only `"{{name}}"` is left out (an optional `label`, `by`...).
+- **`"if"`** on any step drops it when the value is false, 0, empty or null. Mostly used as `"if": "{{someParam}}"`.
+- Args can be given in `"args"` or straight on the `use` step.
+- Blocks can use other blocks (passing their params on with `"{{name}}"`), up to 10 deep.
+- Blocks are expanded when the suites load, so the step log and the report show the real steps, each marked `block=writePage`. An unknown block name or a missing argument shows as "could not read the test" with the reason.
+- A file in `_blocks/` is `{ "params": {...}, "steps": [...] }`, a bare `[ steps ]` array, or `{ "blocks": { ... } }` with several.
+- The same name in several places: `suite.json` wins over `_blocks/`, which wins over included files.
+
+## Include
+
+`"include"` in suite.json pulls other files in, so related suites (a mod and its manual suite, or several mods that work together) share one baseline and one set of blocks.
+
+```json
+{
+  "name": "DrakesRenameIt-Manual",
+  "include": [ "../DrakesRenameIt/_shared/baseline.json", "../DrakesRenameIt/_blocks" ]
+}
+```
+
+- Paths are relative to the file that includes them, otherwise to the `suites` folder (`"_Shared/drakemods.json"`).
+- An included **file** can hold `requireMods`, `configOverrides`, `setup`, `blocks` and its own `include`. An included **folder** is read like a `_blocks/` folder.
+- The suite's own values win: its `configOverrides` replace an included entry for the same mod, section and key; its `setup` is layered on top of included setups field by field; a `requireMods` entry for the same guid replaces the included one.
+- Each file is read once per suite, so loops and shared includes are harmless.
+- When you copy a suite into the profile, copy its `_blocks/`, `_shared/` and any `suites/_Shared/` files it includes too.
+
 ## Targets and positions
 
 - **Targets:** a name you gave something with `"as"` (e.g. `"chest"`), otherwise the nearest object of that prefab within 80 m.
@@ -93,6 +147,7 @@ Everything a test spawns is removed when it ends, unless the step says `"keep": 
 | `playAs` | `who`, `look` | Become another player (see [[Wards and Play As]]); `me` switches back |
 | `console` | `command` | Runs a console command |
 | `case` | `name` | Applies a test case from the cases folder |
+| `use` | `block`, `args` (or args straight on the step) | Runs a [block](#blocks-shared-steps)'s steps in its place |
 | `setConfig` | `values`: `{ "Section/Key": value, ... }`, or `section`, `key`, `value`; `guid` defaults to the suite's first required mod | Changes config **for this test only** (put back when the test ends) |
 | `interact` | `target`, `alt`, `hold` | Uses the object, as if you pressed E on it. The game's answer becomes `lastResult` (`false` when a ward or lock refused) |
 | `click` | `button` | Clicks a visible button (or flips a toggle) found by object name, label text or path. Works on Unity UI windows (the game, Jotunn) and UI Toolkit windows |
@@ -305,7 +360,7 @@ See [[AI Assistants]] for the details.
 
 - Prefer `teleport` and direct steps over walking: they are exact every time.
 - Make owned items with `craft` (and `"by": "Alice"`), not `give`: the game sets the owner exactly as for a player.
-- Use `case` files for complex starting states several tests share.
+- Use `case` files for complex starting states several tests share, and [blocks](#blocks-shared-steps) for steps several tests repeat.
 - Use `wait` + `until` instead of fixed waits wherever something takes a moment.
 - Add `{ "check": "noErrors", "source": "YourMod" }` to every test: it catches most regressions for free.
 - Keep suite `setup` small and put test-specific state in each test's `setup`.
