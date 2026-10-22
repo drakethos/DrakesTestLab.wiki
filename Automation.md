@@ -24,7 +24,9 @@ suites/
     rename-paper.json   one test
     owner-locked.json
     _blocks/            reusable step blocks, one per file (subfolders are never read as tests)
-  _Shared/              files several suites include (blocks, config baseline)
+    _functions/         the same for functions
+  _lib/valheim.json     the shipped function library (craftAndCheck, equipAndCheck, spawnPiece, as)
+  _Shared/              files several suites include (functions, config baseline)
   _TEMPLATE/            folders starting with _ are ignored (copy this one to start)
 ```
 
@@ -42,7 +44,7 @@ Files are JSON with `//` and `/* */` comments and trailing commas allowed. Field
 | `setup` | Shared starting state for every test, in the [[Test Cases]] format (items, skills, wards, playAs, bosses, rules, time...) |
 | `resetBetweenTests` | Default `true`: reset inventory, skills, discovery, boss keys, wards, identity and rules before each test |
 | `tests` | Optional explicit order of test file names; otherwise alphabetical |
-| `blocks` | Reusable steps the tests call with a `use` step. See [Blocks](#blocks-shared-steps) |
+| `blocks`, `functions` | Reusable steps, called with a `use` step or (functions) by name. See [Blocks](#blocks-shared-steps) and [Functions](#functions) |
 | `include` | A path or list of paths to files (or block folders) to pull in. See [Include](#include) |
 
 ### A test file
@@ -108,6 +110,53 @@ In a test:
 - A file in `_blocks/` is `{ "params": {...}, "steps": [...] }`, a bare `[ steps ]` array, or `{ "blocks": { ... } }` with several.
 - The same name in several places: `suite.json` wins over `_blocks/`, which wins over included files.
 
+## Functions
+
+A **function** is a repeatable step with parameters, its own actions and its own checks. Library-style: define it once (often in an included file) and call it from any test like a built-in step.
+
+```json
+"functions": {
+  "craftAndCheck": {
+    "params": [ "prefab", { "count": 1 } ],
+    "actions": [
+      { "do": "give", "materialsFor": "{{prefab}}", "count": "{{count}}" },
+      { "do": "craft", "prefab": "{{prefab}}", "count": "{{count}}", "free": false }
+    ],
+    "asserts": [
+      { "check": "hasItem", "prefab": "{{prefab}}", "count": "{{count}}", "label": "crafted {{prefab}}" }
+    ]
+  }
+}
+```
+
+Three ways to call it:
+
+```json
+"craftAndCheck(\"Hammer\", 2)"
+{ "do": "craftAndCheck", "prefab": "Hammer", "count": 2 }
+{ "do": "use", "block": "craftAndCheck", "args": { "prefab": "Hammer", "count": 2 } }
+```
+
+- **`params`** as a list sets the order of the short form's arguments: a plain name is required, `{ "name": default }` is optional. (The object form `{ "name": default }` from blocks works too.)
+- **`actions`** (or `steps`) run first, then each **`assert`** runs as a check step labelled `craftAndCheck: crafted Hammer`, so the report says which function failed. A failed check fails the test but the steps go on, unless it has `"stop": true`.
+- Functions and blocks share one list: `"functions"` and `"blocks"` are the same thing under two names, and `_functions/` works like `_blocks/`.
+- A **built-in step name always wins**. A function named like a built-in step can only be called with `use`.
+- A param can carry a list of steps: a step that is just `"{{steps}}"` puts them in its place. That is how `as` runs steps as someone else.
+- A test file can bring its own `functions` and `include` a library itself (only functions and blocks are taken from a test's include).
+
+### The shipped library
+
+`suites/_lib/valheim.json` is copied in with DrakesTestLab (it is not a suite). Add `"include": "_lib/valheim.json"` to suite.json:
+
+| Function | Does |
+|---|---|
+| `craftAndCheck(prefab, count = 1)` | Gives the recipe's materials, crafts at real cost through the game, checks the item arrived |
+| `equipAndCheck(prefab)` | Gives the item, equips it, checks it is equipped |
+| `spawnPiece(prefab, owner = "me", tag = "piece", dz = 3)` | Places a piece owned by someone, tagged for later steps, and checks the owner |
+| `as(who, steps)` | `{ "do": "as", "who": "Bob", "steps": [ ... ] }` runs the steps as Bob, then switches back to you |
+
+Keep your own functions in another file (the shipped one is only copied when it is missing).
+
 ## Include
 
 `"include"` in suite.json pulls other files in, so related suites (a mod and its manual suite, or several mods that work together) share one baseline and one set of blocks.
@@ -123,7 +172,7 @@ In a test:
 - An included **file** can hold `requireMods`, `configOverrides`, `setup`, `blocks` and its own `include`. An included **folder** is read like a `_blocks/` folder.
 - The suite's own values win: its `configOverrides` replace an included entry for the same mod, section and key; its `setup` is layered on top of included setups field by field; a `requireMods` entry for the same guid replaces the included one.
 - Each file is read once per suite, so loops and shared includes are harmless.
-- When you copy a suite into the profile, copy its `_blocks/`, `_shared/` and any `suites/_Shared/` files it includes too.
+- When you copy a suite into the profile, copy its `_blocks/`, `_functions/`, `_shared/` and any `suites/_Shared/` files it includes too.
 
 ## Targets and positions
 
@@ -141,13 +190,13 @@ Everything a test spawns is removed when it ends, unless the step says `"keep": 
 | `face` | `target` or `x`/`z`, `dx`/`dz` | Turns you and your view towards it |
 | `wait` | `seconds`, or `until` (a check) + `timeout` | Waits; with `until`, fails if the check never becomes true |
 | `spawn` | `prefab`, position, `count`, `level`, `yaw`, `owner`, `as`, `keep`; wards: `enabled`, `permitted`, `radius` | Places objects, building pieces (with an owner), creatures or wards |
-| `give` | `prefab`, `count`, `quality`, `equip`, `crafter` | Adds items to the inventory. Without `crafter` they are unowned, like loot |
+| `give` | `prefab`, `count`, `quality`, `equip`, `crafter`; or `materialsFor` (+ `count`, `quality`) | Adds items to the inventory. Without `crafter` they are unowned, like loot. `materialsFor` gives what an item's recipe (or a building piece) costs; with `craft` `"free": false` that is a real-cost craft |
 | `craft` | `prefab`, `count`, `by` (craft as Alice, Bob...), `free` (default true; false = needs the materials) | Crafts through the game's own crafting code, so the item has a **real crafter / owner**. Use this whenever ownership matters |
 | `clearInventory` | | Unequips and empties the inventory |
 | `playAs` | `who`, `look` | Become another player (see [[Wards and Play As]]); `me` switches back |
 | `console` | `command` | Runs a console command |
 | `case` | `name` | Applies a test case from the cases folder |
-| `use` | `block`, `args` (or args straight on the step) | Runs a [block](#blocks-shared-steps)'s steps in its place |
+| `use` | `block`, `args` (or args straight on the step) | Runs a [block](#blocks-shared-steps) or [function](#functions) in its place. Functions can also be called by name |
 | `setConfig` | `values`: `{ "Section/Key": value, ... }`, or `section`, `key`, `value`; `guid` defaults to the suite's first required mod | Changes config **for this test only** (put back when the test ends) |
 | `interact` | `target`, `alt`, `hold` | Uses the object, as if you pressed E on it. The game's answer becomes `lastResult` (`false` when a ward or lock refused) |
 | `click` | `button` | Clicks a visible button (or flips a toggle) found by object name, label text or path. Works on Unity UI windows (the game, Jotunn) and UI Toolkit windows |
@@ -362,7 +411,7 @@ See [[AI Assistants]] for the details.
 
 - Prefer `teleport` and direct steps over walking: they are exact every time.
 - Make owned items with `craft` (and `"by": "Alice"`), not `give`: the game sets the owner exactly as for a player.
-- Use `case` files for complex starting states several tests share, and [blocks](#blocks-shared-steps) for steps several tests repeat.
+- Use `case` files for complex starting states several tests share, and [functions](#functions) for steps several tests repeat.
 - Use `wait` + `until` instead of fixed waits wherever something takes a moment.
 - Add `{ "check": "noErrors", "source": "YourMod" }` to every test: it catches most regressions for free.
 - Keep suite `setup` small and put test-specific state in each test's `setup`.
