@@ -2,6 +2,17 @@
 
 DrakesTestLab can run tests for your mods by itself: set up the world, do things (spawn, interact, click buttons, press keys, call mod code), check the result, and write a report. Run them from **F9 > Tests**, one step at a time while you watch, or completely unattended on launch.
 
+## Set up (first time)
+
+1. Install DrakesTestLab in a **separate test profile** (Gale / r2modman) together with the mods you want to test. It resets its test world and character every launch, so never use your real profile.
+2. Start the game once. DrakesTestLab boots into the test world and copies the example suites to `BepInEx/config/DrakesTestLab/suites/`.
+3. Press **F9 > Tests** and click **Run suite** on `DrakesTestLab-SelfTest`. Everything should pass; this proves the runner works on your PC.
+4. Make a folder for your mod next to it (copy `_TEMPLATE`), write `suite.json` and a first test, click **Reload**, then **Run**.
+5. Open `results/latest.html` in a browser to see what happened (turn **Screenshots: Always** on for pictures of every test).
+6. When it works, run it unattended: `tools/Run-TestLabSuites.ps1 -Suites YourSuite` (game closed), or after every build with `-p:RunTestLabSuites=true`.
+
+To test rules that need the mod's internals (permissions, ownership), add [test hooks](#test-hooks-for-mod-authors) to the mod. An AI assistant can write the suite and hooks for you: see [[AI Assistants]].
+
 ## Suites
 
 A **suite** is a folder per mod in `BepInEx/config/DrakesTestLab/suites/`:
@@ -76,12 +87,13 @@ Everything a test spawns is removed when it ends, unless the step says `"keep": 
 | `face` | `target` or `x`/`z`, `dx`/`dz` | Turns you and your view towards it |
 | `wait` | `seconds`, or `until` (a check) + `timeout` | Waits; with `until`, fails if the check never becomes true |
 | `spawn` | `prefab`, position, `count`, `level`, `yaw`, `owner`, `as`, `keep`; wards: `enabled`, `permitted`, `radius` | Places objects, building pieces (with an owner), creatures or wards |
-| `give` | `prefab`, `count`, `quality`, `equip` | Adds items to the inventory |
+| `give` | `prefab`, `count`, `quality`, `equip`, `crafter` | Adds items to the inventory. Without `crafter` they are unowned, like loot |
+| `craft` | `prefab`, `count`, `by` (craft as Alice, Bob...), `free` (default true; false = needs the materials) | Crafts through the game's own crafting code, so the item has a **real crafter / owner**. Use this whenever ownership matters |
 | `clearInventory` | | Unequips and empties the inventory |
 | `playAs` | `who`, `look` | Become another player (see [[Wards and Play As]]); `me` switches back |
 | `console` | `command` | Runs a console command |
 | `case` | `name` | Applies a test case from the cases folder |
-| `setConfig` | `guid`, `section`, `key`, `value` | Sets any mod's config value (restored when the suite ends) |
+| `setConfig` | `values`: `{ "Section/Key": value, ... }`, or `section`, `key`, `value`; `guid` defaults to the suite's first required mod | Changes config **for this test only** (put back when the test ends) |
 | `interact` | `target`, `alt`, `hold` | Uses the object, as if you pressed E on it. The game's answer becomes `lastResult` (`false` when a ward or lock refused) |
 | `click` | `button` | Clicks a visible button (or flips a toggle) found by object name, label text or path. Works on Unity UI windows (the game, Jotunn) and UI Toolkit windows |
 | `toggle` | `name`, `value` | Sets a toggle |
@@ -89,7 +101,8 @@ Everything a test spawns is removed when it ends, unless the step says `"keep": 
 | `pressKey` | `button` (game button: `Use`, `Inventory`, `Jump`, `Attack`...) or `key` (Unity key name), `frames` | A fake key press the game reads as real input |
 | `closeUi` | | Closes the inventory / text input windows |
 | `invoke` | `method` (`Namespace.Type.Method`), `args` | Calls a static method; its return value becomes `lastResult` |
-| `hook` | `name`, `args`, `as` | Calls a **test hook** a mod exposes (below) |
+| `hook` | `name`, `args`, `as`; optional `expect` / `contains` / `notContains`, `label`, `stop` | Calls a **test hook** a mod exposes (below). With a compare field the answer is also recorded as a check |
+| `check` | `check` + that check's fields, `label`, `stop`, `screenshot` | A check in the middle of the steps. A failed check fails the test, but the steps go on unless `"stop": true` |
 | `destroy` | `target` | Removes an object |
 | `reset` | | The test-state reset |
 | `checkpoint` | `message` | Pauses and asks the tester Pass / Fail (recorded as a check; skipped unattended) |
@@ -125,7 +138,7 @@ Everything a test spawns is removed when it ends, unless the step says `"keep": 
 | `containerHas` | `target`, `prefab` (optional), `count` (at least) or `expect` | A chest or other container holds it |
 | `uiEnabled` | `name`, `expect` | A button / toggle / field can be used right now (not greyed out) |
 
-**Compare** fields: `expect` (equals; numbers compared as numbers), `contains`, `min`, `max`.
+**Compare** fields: `expect` (equals, not case-sensitive; numbers compared as numbers), `contains`, `notContains`, `min`, `max`.
 
 Messages, unlock pop-ups and tutorials are recorded even when they are hidden, so a test can check them without them cluttering the screen.
 
@@ -217,6 +230,7 @@ Or pass them on the command line instead (nothing in the config changes):
 | `-testlab-stay` | Keep the game open after the run |
 | `-testlab-quit` | Quit when done (also for `RunOnLaunch` from the config) |
 | `-testlab-delay 0.5` | Seconds between steps |
+| `-testlab-screenshots always` | `off`, `failures` or `always` (proof of every test) |
 
 Start the game normally: it loads the test world, runs the suites, writes the results and quits. Manual-only tests are skipped and checkpoints are recorded as skipped. A script or a scheduled task can launch the game and read the results. The mod itself never starts programs.
 
@@ -229,6 +243,7 @@ Start the game normally: it loads the test world, runs the suites, writes the re
 .\tools\Run-TestLabSuites.ps1 -Suites "DrakesRenameIt,LockSmith"
 .\tools\Run-TestLabSuites.ps1 -ProfilePath "$env:APPDATA\r2modmanPlus-local\Valheim\profiles\drakeTest"
 .\tools\Run-TestLabSuites.ps1 -Stay -StepDelay 0.5            # watch it, leave the game open
+.\tools\Run-TestLabSuites.ps1 -Suites DrakesRenameIt -Screenshots Always   # proof screenshots of every test
 ```
 
 It starts Valheim through Steam with that mod profile and the `-testlab-run` switches (your config is not touched), waits, prints the results and exits with **0** (all passed), **1** (a test failed), **2** (could not start: profile missing, or the game is already running) or **3** (timed out / no results). It never stops a game you started yourself.
@@ -244,11 +259,24 @@ Requirements: Steam running and a desktop session on the PC (Valheim needs a GPU
 
 ## Results
 
-`BepInEx/config/DrakesTestLab/results/`:
+Everything goes to `BepInEx/config/DrakesTestLab/results/` in the profile (Gale: `%APPDATA%\com.kesomannen.gale\valheim\profiles\<profile>\BepInEx\config\DrakesTestLab\results`). **F9 > Tests > Last run** shows the path with a copy button.
 
-- `results-<date>.json` and `latest.json`: every test with status, reason, time, each check and the step log.
-- `latest.md`: a readable table.
-- `<suite>_<test>_failure_<time>.png`: a screenshot when a test fails (`[Automation] ScreenshotOnFailure`).
+- **`latest.html`**: open it in any browser. Every test with PASS / FAIL, each check, the step log and the screenshots; failed tests open first, and a box shows only failures. `report-<date>.html` keeps each run.
+- `latest.json` and `results-<date>.json`: the same for scripts (status, reason, time, checks, steps, screenshot paths).
+- `latest.md`: a short table.
+- `run-<date>/`: that run's screenshots.
+
+### Screenshots (proof mode)
+
+`[Automation] Screenshots` (also on the Tests tab, or `-testlab-screenshots`):
+
+| Mode | Saves |
+|---|---|
+| `Off` | nothing |
+| `Failures` (default) | the end state of each failed test |
+| `Always` | the end state of **every** test, as proof it ran and what it looked like |
+
+Pictures are taken before the test cleans up, so they show what the test built. A `screenshot` step or `"screenshot": true` on a `check` step adds more pictures mid-test. All of them appear in `latest.html`.
 
 ## Quiet switches
 
@@ -262,9 +290,22 @@ Building the test house discovers every station, which normally floods the scree
 
 A test case or a suite `setup` can set them per test: `"hideUnlockPopups": 0` shows the pop-ups, `"autoDiscovery": 0` turns discovery off (`-1` or left out = keep the current setting). To test that a pickup teaches a recipe, leave the pop-ups hidden and check with `unlockShown`.
 
+## Writing tests with an AI assistant
+
+The DrakesTestLab repository has an `ai/` folder for handing test writing to Claude, Cursor or a chat assistant:
+
+- `ai/TESTLAB-AUTHORING.md`: the whole format, every step and check, how to write test hooks, and the workflow. Give it to any assistant.
+- `ai/claude-skill/drakestestlab-tests/`: a Claude Code skill. Copy the folder into your project's `.claude/skills/` (or `~/.claude/skills/`).
+- `ai/cursor/drakestestlab-tests.mdc`: a Cursor rule. Copy it into `.cursor/rules/`.
+- `ai/CHAT-PROMPT.md`: a prompt to paste into ChatGPT / Claude.ai together with the guide and your mod's config.
+
+See [[AI Assistants]] for the details.
+
 ## Tips
 
 - Prefer `teleport` and direct steps over walking: they are exact every time.
+- Make owned items with `craft` (and `"by": "Alice"`), not `give`: the game sets the owner exactly as for a player.
+- Use `case` files for complex starting states several tests share.
 - Use `wait` + `until` instead of fixed waits wherever something takes a moment.
 - Add `{ "check": "noErrors", "source": "YourMod" }` to every test: it catches most regressions for free.
 - Keep suite `setup` small and put test-specific state in each test's `setup`.

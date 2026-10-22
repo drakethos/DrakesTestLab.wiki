@@ -4,6 +4,7 @@
 - [[Getting Started]]
 - [[Toolbox]]
 - [[Automation]]
+- [[AI Assistants]]
 - [[Test Cases]]
 - [[Configuration]]
 - [[Wards and Play As]]
