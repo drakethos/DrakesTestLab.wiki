@@ -16,6 +16,10 @@ It is a developer tool. Use a separate mod profile for testing, with the mod you
 
 ![The house](https://raw.githubusercontent.com/drakethos/DrakesTestLab/main/docs/images/fire-stations.jpg)
 
+## Automated tests
+
+To test your mod automatically, follow [[Your First Test]]. Hotkeys for test runs: `F6` stop, `F7` next step (step mode), `F8` copy a UI element's name (UI picker).
+
 ## Hotkeys
 
 | Key | Does |

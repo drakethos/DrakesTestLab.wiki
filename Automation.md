@@ -192,6 +192,8 @@ Everything a test spawns is removed when it ends, unless the step says `"keep": 
 | `spawn` | `prefab`, position, `count`, `level`, `yaw`, `owner`, `as`, `keep`; wards: `enabled`, `permitted`, `radius` | Places objects, building pieces (with an owner), creatures or wards |
 | `give` | `prefab`, `count`, `quality`, `equip`, `crafter`; or `materialsFor` (+ `count`, `quality`) | Adds items to the inventory. Without `crafter` they are unowned, like loot. `materialsFor` gives what an item's recipe (or a building piece) costs; with `craft` `"free": false` that is a real-cost craft |
 | `craft` | `prefab`, `count`, `by` (craft as Alice, Bob...), `free` (default true; false = needs the materials) | Crafts through the game's own crafting code, so the item has a **real crafter / owner**. Use this whenever ownership matters |
+| `place` | `prefab`, `dz` (default 2.5), `dx`, `yaw`, `free` (default true; false = needs materials and the station), `tool` (default Hammer), `holdTool`, `as`, `keep` | Builds a piece the way a player does: equips the build tool, the piece must be in its build menu and enabled, you become the creator; the tool is put away afterwards |
+| `drop` | `prefab`, `index`/`match`, `dz` (default 1.5), `as`, `keep` | Drops an inventory stack on the ground in front of you (not auto-picked up), tagged for later steps |
 | `clearInventory` | | Unequips and empties the inventory |
 | `playAs` | `who`, `look` | Become another player (see [[Wards and Play As]]); `me` switches back |
 | `console` | `command` | Runs a console command |
@@ -203,7 +205,12 @@ Everything a test spawns is removed when it ends, unless the step says `"keep": 
 | `toggle` | `name`, `value` | Sets a toggle |
 | `type` | `field`, `text` | Types into a text field |
 | `pressKey` | `button` (game button: `Use`, `Inventory`, `Jump`, `Attack`...) or `key` (Unity key name), `frames` | A fake key press the game reads as real input |
-| `closeUi` | | Closes the inventory / text input windows |
+| `holdKey` | `key` (`Shift`, `Ctrl`, `Alt`, `LeftShift`, `F1`... or `Ctrl+Alt`), `on` (default true) | Holds keys down until released (`releaseKeys`) or the test ends. The game and mods read them as really held |
+| `releaseKeys` | | Lets go of every held key |
+| `itemClick` | `prefab`, `index`/`match`, `button` (`right` default, `left`), `mods` (`Shift`, `Ctrl+Alt`...) | Opens the inventory and clicks that slot with the keys held, like a player (e.g. Shift + right-click opens a mod's item menu) |
+| `lookAt` | `target`, `distance` (default 2), `timeout` | Walks up to the target and aims the crosshair at it, then waits until the game hovers it (or, for walls and floors, the crosshair is on it) |
+| `setLanguage` | `language` (e.g. `Spanish`) | Switches the game language for this test; switched back when it ends |
+| `closeUi` | | Closes the inventory, text input and game menu |
 | `invoke` | `method` (`Namespace.Type.Method`), `args` | Calls a static method; its return value becomes `lastResult` |
 | `hook` | `name`, `args`, `as`; optional `expect` / `contains` / `notContains`, `label`, `stop` | Calls a **test hook** a mod exposes (below). With a compare field the answer is also recorded as a check |
 | `check` | `check` + that check's fields, `label`, `stop`, `screenshot` | A check in the middle of the steps. A failed check fails the test, but the steps go on unless `"stop": true` |
@@ -224,7 +231,7 @@ Everything a test spawns is removed when it ends, unless the step says `"keep": 
 | `globalKey` | `key`, `expect` | The world key is set (or not) |
 | `objectNear` | `target`, `radius`, position, `count` or `expect` | Objects are (or are not) nearby |
 | `owner` | `target`, `expect` | The building piece's creator is that person |
-| `zdo` | `target`, `key`, compare | A saved value on the object matches |
+| `zdo` | `target`, `key`, compare, `default` (value when the key was never saved) | A saved value on the object matches |
 | `uiVisible` | `name`, `expect` | A window is open: `InventoryGui`, `Menu`, `TextInput`, `Console`, `Map`, `Store`, or any object or button name |
 | `uiText` | `name`, compare | A text on screen matches |
 | `logContains` | `text`, `source`, `expect` | The log has a matching line since the test started |
@@ -237,11 +244,13 @@ Everything a test spawns is removed when it ends, unless the step says `"keep": 
 | `wardAccess` | `expect` | The game's ward access check at your position |
 | `lastResult` | compare | The last `invoke` / `hook` result matches |
 | `hook` | `name`, `args`, compare (optional) | A test hook returns the expected value, or anything truthy |
-| `message` | `contains`, `kind` (`Center`, `TopLeft`, `Unlock`, `Tutorial`), `expect` | A message was shown on screen since the test started (e.g. "You are not allowed") |
+| `message` | `contains`, `kind` (`Center`, `TopLeft`, `Card` (DrakeModsLibs message cards), `Unlock`, `Tutorial`), `expect` | A message was shown on screen since the test started (e.g. "You are not allowed") |
 | `unlockShown` | `contains`, `expect` | A "new recipe / item / station" pop-up came up, even while pop-ups are hidden |
 | `hoverText` | `target`, compare | The object's hover text (what you see when you look at it) matches |
 | `containerHas` | `target`, `prefab` (optional), `count` (at least) or `expect` | A chest or other container holds it |
 | `uiEnabled` | `name`, `expect` | A button / toggle / field can be used right now (not greyed out) |
+| `hovering` | `target`, `expect` | The game is hovering that object (what the crosshair is on) |
+| `crosshair` | compare | The text the game shows at the crosshair matches |
 
 **Compare** fields: `expect` (equals, not case-sensitive; numbers compared as numbers), `contains`, `notContains`, `min`, `max`.
 

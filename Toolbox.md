@@ -74,3 +74,16 @@ The BepInEx log live. Filter by errors, warnings and info, by source (each mod i
 ## Session
 
 Reset (back to the menu and into a fresh world), save, quit, re-bake the world template, the startup toggles (keep world / keep character, new characters start clean, dev commands, debug mode, skip intro, info overlay), UI scale, and a console box that runs any Valheim console command.
+
+## Tests
+
+Runs the automated test suites (see [[Your First Test]] and [[Automation]]).
+
+- **Run all**, **Re-run failed**, **Reload** (re-reads the suite files and the test hooks mods expose), **Stop** (`F6`).
+- **Step mode:** waits for **Next step** (`F7`) before every step. **Delay between steps** slows a run down to watch it.
+- **Screenshots:** Off / Failures / Always (proof of every test's end state).
+- **Suites:** each with its required mods (or why it is skipped) and **Run suite**; each test with **Run** and **Details** (every check and the step log).
+- **Last run:** the summary and the path of `results/latest.html` (copy button).
+- **UI picker:** hover any game button or window with the toolbox closed and press `F8` to copy its name for a `click` step or `uiVisible` check.
+- **Test hooks from mods** and the names of every step and check.
+- A Pass / Fail prompt appears here when a manual test reaches a `checkpoint`.

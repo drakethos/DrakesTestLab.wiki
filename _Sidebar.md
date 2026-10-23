@@ -3,6 +3,7 @@
 - [[Home]]
 - [[Getting Started]]
 - [[Toolbox]]
+- [[Your First Test]]
 - [[Automation]]
 - [[AI Assistants]]
 - [[Test Cases]]

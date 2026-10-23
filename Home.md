@@ -2,6 +2,8 @@
 
 A **QA bench for Valheim modders**. Launch the game and it skips the menus, wipes and recreates a throw-away test world and a brand-new character, drops you into a flat cleared arena beside a house full of crafting stations, and gives you a toolbox (**F9**) to bend the game's rules. Quit, relaunch, and everything is back to a clean slate.
 
+Since 0.2.0 it also runs **automated tests** for your mod: JSON suites that set up the world, act like a player (craft, build, press keys, click windows, play as other players), check the results and write a report with screenshots, from the toolbox or unattended from the command line. Start with **[[Your First Test]]**.
+
 ![The test arena](https://raw.githubusercontent.com/drakethos/DrakesTestLab/main/docs/images/arena-house.jpg)
 
 ## Pages
@@ -10,7 +12,9 @@ A **QA bench for Valheim modders**. Launch the game and it skips the menus, wipe
 |---|---|
 | [[Getting Started]] | Install, what happens on launch, hotkeys, resetting |
 | [[Toolbox]] | Every tab of the F9 toolbox, button by button |
-| [[Automation]] | Automated tests: suites per mod, steps, checks, test hooks for mod authors, unattended runs |
+| [[Your First Test]] | Step by step: a suite, a test, another player, a test hook, the report, running it unattended |
+| [[Automation]] | Reference for automated tests: suites, every step and check, functions, test hooks, command line, results |
+| [[AI Assistants]] | Let Claude, Cursor or a chat assistant write suites and test hooks for your mod |
 | [[Test Cases]] | The JSON test case format: every field, defaults, order of operations, shipped cases |
 | [[Configuration]] | Every config key, its default and what it does |
 | [[Wards and Play As]] | The ward test bench and playing as another player |
