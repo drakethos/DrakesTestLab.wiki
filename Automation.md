@@ -209,6 +209,7 @@ Everything a test spawns is removed when it ends, unless the step says `"keep": 
 | `check` | `check` + that check's fields, `label`, `stop`, `screenshot` | A check in the middle of the steps. A failed check fails the test, but the steps go on unless `"stop": true` |
 | `destroy` | `target` | Removes an object |
 | `reset` | | The test-state reset |
+| `relog` | `timeout` (default 180 s) | Persistence check: saves, logs out to the main menu and loads the **same** world and character back in (no game restart, nothing reset). Tagged objects are found again afterwards. Give the test a `timeout` of a few minutes |
 | `checkpoint` | `message` | Pauses and asks the tester Pass / Fail (recorded as a check; skipped unattended) |
 | `screenshot` | `name` | Saves a screenshot into the results folder |
 | `log` | `message` | Adds a line to the report |
@@ -353,6 +354,8 @@ Start the game normally: it loads the test world, runs the suites, writes the re
 It starts Valheim through Steam with that mod profile and the `-testlab-run` switches (your config is not touched), waits, prints the results and exits with **0** (all passed), **1** (a test failed), **2** (could not start: profile missing, or the game is already running) or **3** (timed out / no results). It never stops a game you started yourself.
 
 **Suites live in the mod's repository** (`Tests/suites/<Suite>/`, plus `Tests/gen_*.py` if the suite is generated). DrakeMods builds copy them into each test profile's `config/DrakesTestLab/suites/` after every local deploy (regenerating first), so the in-house test profile always has the current tests. `Tests/` is never packaged into the mod; turn the copy off with `-p:DeployTestLabSuites=false`.
+
+**The big test (DrakeMods):** `DrakesWorkshop\scripts\Test-All.ps1` builds DrakesTestLab and every mod with a `Tests\suites` folder (DrakesWorkshop mods and LockSmith), then runs all their automated suites in one game launch, with screenshots, and exits 0 / 1 / 2 / 3 like the runner. `-Mods A,B` picks mods, `-SkipBuild` re-runs what is deployed, `-IncludeManual` adds the manual suites (attended). Use it as a build job when you want a full regression.
 
 **After every build (DrakeMods suite):** builds can also run a mod's suite as soon as it is deployed, and fail the build when a test fails:
 
