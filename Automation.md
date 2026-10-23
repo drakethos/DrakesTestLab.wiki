@@ -191,7 +191,7 @@ Everything a test spawns is removed when it ends, unless the step says `"keep": 
 | `wait` | `seconds`, or `until` (a check) + `timeout` | Waits; with `until`, fails if the check never becomes true |
 | `spawn` | `prefab`, position, `count`, `level`, `yaw`, `owner`, `as`, `keep`; wards: `enabled`, `permitted`, `radius` | Places objects, building pieces (with an owner), creatures or wards |
 | `give` | `prefab`, `count`, `quality`, `equip`, `crafter`; or `materialsFor` (+ `count`, `quality`) | Adds items to the inventory. Without `crafter` they are unowned, like loot. `materialsFor` gives what an item's recipe (or a building piece) costs; with `craft` `"free": false` that is a real-cost craft |
-| `craft` | `prefab`, `count`, `by` (craft as Alice, Bob...), `free` (default true; false = needs the materials) | Crafts through the game's own crafting code, so the item has a **real crafter / owner**. Use this whenever ownership matters |
+| `craft` | `prefab`, `count`, `by` (craft as Alice, Bob...), `free` (default true; false = needs the materials), `station` (a placed crafting station's tag or prefab: craft at it as if its window were open; its roof / fire requirement is waived for that craft) | Crafts through the game's own crafting code, so the item has a **real crafter / owner**. Use this whenever ownership matters. A real-cost craft (`"free": false`) of a recipe that needs a station also needs `station` |
 | `place` | `prefab`, `dz` (default 2.5), `dx`, `yaw`, `free` (default true; false = needs materials and the station), `tool` (default Hammer), `holdTool`, `as`, `keep` | Builds a piece the way a player does: equips the build tool, the piece must be in its build menu and enabled, you become the creator; the tool is put away afterwards |
 | `drop` | `prefab`, `index`/`match`, `dz` (default 1.5), `as`, `keep` | Drops an inventory stack on the ground in front of you (not auto-picked up), tagged for later steps |
 | `clearInventory` | | Unequips and empties the inventory |
@@ -232,7 +232,7 @@ Everything a test spawns is removed when it ends, unless the step says `"keep": 
 | `objectNear` | `target`, `radius`, position, `count` or `expect` | Objects are (or are not) nearby |
 | `owner` | `target`, `expect` | The building piece's creator is that person |
 | `zdo` | `target`, `key`, compare, `default` (value when the key was never saved) | A saved value on the object matches |
-| `uiVisible` | `name`, `expect` | A window is open: `InventoryGui`, `Menu`, `TextInput`, `Console`, `Map`, `Store`, or any object or button name |
+| `uiVisible` | `name`, `expect`, `exact` | A window is open: `InventoryGui`, `Menu`, `TextInput`, `Console`, `Map`, `Store`, or any object, button or text. Text matches if it *contains* `name`; add `"exact": true` to match whole labels only (use it for "this tab is not there" checks: `Shop` would otherwise match `Workshop`) |
 | `uiText` | `name`, compare | A text on screen matches |
 | `logContains` | `text`, `source`, `expect` | The log has a matching line since the test started |
 | `noErrors` | `source` (optional) | No errors in the log since the test started (from that mod, or anyone) |
