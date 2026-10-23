@@ -30,7 +30,7 @@ suites/
   _TEMPLATE/            folders starting with _ are ignored (copy this one to start)
 ```
 
-The mod ships `DrakesTestLab-SelfTest` (it tests the runner itself) and `_TEMPLATE` (every step and check, with comments). Shipped files are copied into the config folder when missing; your edits are never overwritten.
+The mod ships `DrakesTestLab-SelfTest` (a quick check that the runner works), `DrakesTestLab-Meta` (about 40 tests that exercise every step and check against plain Valheim, plus negative tests proving a broken test is reported as failed: read them as worked examples) and `_TEMPLATE` (every step and check, with comments). Shipped files are copied into the config folder when missing; your edits are never overwritten.
 
 Files are JSON with `//` and `/* */` comments and trailing commas allowed. Field names are not case-sensitive.
 
@@ -56,6 +56,7 @@ Files are JSON with `//` and `/* */` comments and trailing commas allowed. Field
 | `steps` | What the runner does, in order. A step that cannot be done fails the test straight away |
 | `asserts` | What must be true at the end. Every one is checked and reported |
 | `manualOnly` | `true` = skipped in unattended runs (for tests with a `checkpoint`) |
+| `expectFailure` | A negative test: `true` = the test passes only if it fails; a text = it must fail with a reason containing that text (e.g. `"timed out"`). Use it to prove your checks really catch a problem |
 | `timeout` | Seconds for this test (default `[Automation] TestTimeout`) |
 
 Example:
@@ -200,20 +201,21 @@ Everything a test spawns is removed when it ends, unless the step says `"keep": 
 | `case` | `name` | Applies a test case from the cases folder |
 | `use` | `block`, `args` (or args straight on the step) | Runs a [block](#blocks-shared-steps) or [function](#functions) in its place. Functions can also be called by name |
 | `setConfig` | `values`: `{ "Section/Key": value, ... }`, or `section`, `key`, `value`; `guid` defaults to the suite's first required mod | Changes config **for this test only** (put back when the test ends) |
-| `interact` | `target`, `alt`, `hold` | Uses the object, as if you pressed E on it. The game's answer becomes `lastResult` (`false` when a ward or lock refused) |
+| `interact` | `target`, `alt`, `hold` | Uses the object, as if you pressed E on it. The game's answer becomes `lastResult`. Some pieces answer `true` even when a ward refuses (a chest does), so check the outcome (`uiVisible`, `containerHas`) rather than `lastResult` |
 | `click` | `button` | Clicks a visible button (or flips a toggle) found by object name, label text or path. Works on Unity UI windows (the game, Jotunn) and UI Toolkit windows |
 | `toggle` | `name`, `value` | Sets a toggle |
-| `type` | `field`, `text` | Types into a text field |
+| `type` | `field`, `text`, `submit` | Types into a text field (found by its title or name). `"field": "*"` = the text box that just opened: the game's own prompt (signs, portals) or the topmost UI Toolkit window. `"submit": true` confirms the game's prompt (its OK / Enter), so a sign saves its text |
 | `pressKey` | `button` (game button: `Use`, `Inventory`, `Jump`, `Attack`...) or `key` (Unity key name), `frames` | A fake key press the game reads as real input |
 | `holdKey` | `key` (`Shift`, `Ctrl`, `Alt`, `LeftShift`, `F1`... or `Ctrl+Alt`), `on` (default true) | Holds keys down until released (`releaseKeys`) or the test ends. The game and mods read them as really held |
 | `releaseKeys` | | Lets go of every held key |
 | `itemClick` | `prefab`, `index`/`match`, `button` (`right` default, `left`), `mods` (`Shift`, `Ctrl+Alt`...) | Opens the inventory and clicks that slot with the keys held, like a player (e.g. Shift + right-click opens a mod's item menu) |
-| `lookAt` | `target`, `distance` (default 2), `timeout` | Walks up to the target and aims the crosshair at it, then waits until the game hovers it (or, for walls and floors, the crosshair is on it) |
+| `lookAt` | `target`, `distance` (default 2), `timeout` | Walks up to the target (`distance` metres from its position, standing on the floor there) and aims the crosshair at it, then waits until the game hovers it steadily (or, for walls and floors, the crosshair is on it). If something blocks the view it tries the other sides |
 | `setLanguage` | `language` (e.g. `Spanish`) | Switches the game language for this test; switched back when it ends |
 | `closeUi` | | Closes the inventory, text input and game menu |
 | `invoke` | `method` (`Namespace.Type.Method`), `args` | Calls a static method; its return value becomes `lastResult` |
 | `hook` | `name`, `args`, `as`; optional `expect` / `contains` / `notContains`, `label`, `stop` | Calls a **test hook** a mod exposes (below). With a compare field the answer is also recorded as a check |
 | `check` | `check` + that check's fields, `label`, `stop`, `screenshot` | A check in the middle of the steps. A failed check fails the test, but the steps go on unless `"stop": true` |
+| `store` | `target`, `prefab`, `count` (default the whole stack), `index` / `match` | Puts a stack from your inventory into a chest or other container, like dragging it in (custom data and crafter come along) |
 | `destroy` | `target` | Removes an object |
 | `reset` | | The test-state reset |
 | `relog` | `timeout` (default 180 s) | Persistence check: saves, logs out to the main menu and loads the **same** world and character back in (no game restart, nothing reset). Tagged objects are found again afterwards. Give the test a `timeout` of a few minutes |
@@ -225,7 +227,7 @@ Everything a test spawns is removed when it ends, unless the step says `"keep": 
 
 | Check | Fields | Passes when |
 |---|---|---|
-| `hasItem` | `prefab`, `count` (at least, default 1), `quality`, `data` `{ key: value or "*" }` | You carry it (custom data covers mods that store data on items) |
+| `hasItem` | `prefab`, `count` (at least, default 1), `quality`, `data` `{ key: value or "*" }`, `crafter` (`me`, `Alice`, `Name:123`, or `none` = unowned) | You carry it (custom data covers mods that store data on items) |
 | `noItem` | `prefab` | You don't carry it |
 | `equipped` | `prefab` | It is equipped |
 | `globalKey` | `key`, `expect` | The world key is set (or not) |
@@ -250,7 +252,7 @@ Everything a test spawns is removed when it ends, unless the step says `"keep": 
 | `containerHas` | `target`, `prefab` (optional), `count` (at least) or `expect` | A chest or other container holds it |
 | `uiEnabled` | `name`, `expect` | A button / toggle / field can be used right now (not greyed out) |
 | `hovering` | `target`, `expect` | The game is hovering that object (what the crosshair is on) |
-| `crosshair` | compare | The text the game shows at the crosshair matches |
+| `crosshair` | compare | The text shown at the crosshair matches: the game's hover text, or a UI Toolkit hover panel that replaces it (DrakeModsLibs' world hover). If it can lag a moment, wait for it: `{ "do": "wait", "until": { "check": "crosshair", "contains": "Workbench" }, "timeout": 3 }` |
 
 **Compare** fields: `expect` (equals, not case-sensitive; numbers compared as numbers), `contains`, `notContains`, `min`, `max`.
 
@@ -311,7 +313,7 @@ Using them:
 { "check": "hook", "name": "renameit.canRename", "args": { "target": "paper" }, "expect": false }
 ```
 
-Hooks without a name in the attribute are called `<plugin GUID>.<MethodName>`. **F9 > Tests** lists every hook it found. DrakesTestLab registers `testlab.echo` and `testlab.inventoryCount` as examples.
+Hooks without a name in the attribute are called `<plugin GUID>.<MethodName>`. **F9 > Tests** lists every hook it found. DrakesTestLab registers `testlab.echo`, `testlab.inventoryCount` and `testlab.keyHeld` (`key`: is that key held as the game sees it, e.g. after `holdKey`).
 
 ## Running
 

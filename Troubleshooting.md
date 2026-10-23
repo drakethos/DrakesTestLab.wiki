@@ -4,7 +4,7 @@ Always check `BepInEx/LogOutput.log` (or the F9 **Log** tab) first. Lines from t
 
 ## The game stays on the main menu
 
-- Look for `FastBoot waiting on ...` warnings. They say what is missing (world or character file, list not refreshed).
+- Look for `FastBoot` lines in the log (every few seconds while it waits). They say what is missing (world or character file, list not refreshed) and what the world folder contains. TestLab copies the shipped world once more by itself if it went missing; if it still cannot load, the main menu comes back with a message on screen.
 - `Bootstrap Enabled = false` in `[Bootstrap]` turns the whole fast boot off.
 - `FailOpenToMenu = true` (default) leaves the menu usable if fast boot fails.
 
