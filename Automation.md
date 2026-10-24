@@ -221,7 +221,7 @@ Everything a test spawns is removed when it ends, unless the step says `"keep": 
 | `reset` | | The test-state reset |
 | `relog` | `timeout` (default 180 s) | Persistence check: saves, logs out to the main menu and loads the **same** world and character back in (no game restart, nothing reset). Tagged objects are found again afterwards. Give the test a `timeout` of a few minutes |
 | `checkpoint` | `message` | Pauses and asks the tester Pass / Fail (recorded as a check; skipped unattended) |
-| `screenshot` | `name` | Saves a screenshot into the results folder |
+| `screenshot` | `name`, `clean` | Saves a screenshot into the results folder. `"clean": true` leaves the lab's "Testing ..." banner out of that picture (for docs) |
 | `log` | `message` | Adds a line to the report |
 | `peerJoin` | `name` (default Bjornita: `[Automation] Player2`), position (default 3 m to your right), `as` (tag for her character), `puppet` (default true: a character in the world), `proxy` (default true: her client answers), `latency`, `drop` | Connects a [virtual player](#virtual-players-a-second-client) |
 | `peerLeave` | `name` (or `"*"` = all) | Disconnects her the way a leaving client does; her character is removed |

@@ -150,6 +150,8 @@ Piece object: `prefab`, `dx` (right), `dy` (up), `dz` (ahead, default `3`) relat
 
 You do not have to write these by hand: **Cases > Save the current setup as a case** writes a case from the game as it is ([[Toolbox]]).
 
+![Save the current setup as a case](https://raw.githubusercontent.com/drakethos/DrakesTestLab/main/docs/images/feature-saved-case.png)
+
 Skill object: `name` (e.g. `Swords`, `Blocking`, `Bows`, `Run`, `Jump`, `Crafting`) and `level` (default `100`); the skill is **raised by** that amount.
 
 Spawn object: `prefab`, `count` (`1`), `level` (`1`; creature star level), `dx` (`0`), `dz` (`6`), `tamed` (`false`).

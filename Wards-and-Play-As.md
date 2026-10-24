@@ -49,3 +49,11 @@ See [[Test Cases]]. The shipped `ward-amy-owner` and `play-as-amy` cases are wor
 - Wards are spawned **off** unless `enabled` is `true`, so you can stage a scenario before it takes effect.
 - A reset (Session tab or *Reset state now*) removes test wards and restores your own identity.
 - The identity change is stored in the test character, which is recreated every launch. With *Keep character* on, press **Back to me** before quitting if you want your original id back.
+
+## Player 2 (a second client)
+
+Bjornita (test player 2, `[Automation] Player2`) can join the test world as a virtual second client: Wards tab > **Connect Bjornita here**, or the `peerJoin` step in a test. She owns her own character and answers what is sent to her with the same mod code a real client runs, so access rules between two players can be tested in one game. See [[Automation]] for the peer steps.
+
+![Bjornita in the test world](https://raw.githubusercontent.com/drakethos/DrakesTestLab/main/docs/images/feature-player2-in-world.png)
+
+![The Wards tab: Player 2 connected](https://raw.githubusercontent.com/drakethos/DrakesTestLab/main/docs/images/feature-player2-wards-tab.png)

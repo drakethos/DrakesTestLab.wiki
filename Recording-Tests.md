@@ -14,7 +14,9 @@ edit and run like any other.
 
 The saved file is ordinary JSON (`config/DrakesTestLab/suites/<Suite>/<test>.json`): rename tags, delete steps, add checks by hand.
 
-![The lab bar while recording](https://raw.githubusercontent.com/drakethos/DrakesTestLab/main/docs/images/lab-bar-recording.png)
+![The lab bar while recording](https://raw.githubusercontent.com/drakethos/DrakesTestLab/main/docs/images/feature-recording-in-game.png)
+
+![The recorded steps in the Record tab](https://raw.githubusercontent.com/drakethos/DrakesTestLab/main/docs/images/feature-recorded-steps.png)
 
 ![With the lab window open the bar moves to the bottom](https://raw.githubusercontent.com/drakethos/DrakesTestLab/main/docs/images/lab-bar-with-window.png)
 
@@ -56,6 +58,8 @@ started (a short move is instant; a far one waits for the teleport to land). The
 DrakesTestLab version you recorded with.
 
 ## Manual checks use the bar too
+
+![A manual check on the lab bar](https://raw.githubusercontent.com/drakethos/DrakesTestLab/main/docs/images/feature-manual-check-bar.png)
 
 When a manual test reaches a `checkpoint`, the question shows on the lab bar with **Pass (F7)** and **Fail (Shift+F7)**, and the game
 stays in view. In step mode the bar shows **Next step (F7)** and **Stop tests (F6)**. All keys are in `[Automation]`
