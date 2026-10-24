@@ -6,7 +6,7 @@ Testing a mod that touches wards, chests, locks or anything ownership-based norm
 
 ## Identities
 
-Built-in test identities: **Alice**, **Amy**, **Bob**, **Carol**. Any other name works too and gets a stable made-up id; write `Name:12345` to choose the id yourself. `me` always means the identity you currently are.
+Built-in test identities, with fixed ids: **Alice** (100001), **Bob** (100002), **Carol** (100003), **Amy** (100004) and **Bjornita** (100005, test player 2: the default [virtual player](Automation#virtual-players-a-second-client)). Any other name works too and gets a stable made-up id; write `Name:12345` to choose the id yourself. `me` always means the identity you currently are.
 
 ## Play as
 
@@ -15,17 +15,21 @@ Built-in test identities: **Alice**, **Amy**, **Bob**, **Carol**. Any other name
 - the player id and name on your player object (used by the ward **permitted list**), and
 - the id and name on your character profile (used by **owner** checks: `Piece.IsCreator`, private chests, locks).
 
-The game uses both, which is why changing only one gives half access. With both changed, a ward owned by Amy treats you as its owner while you are Amy and as a stranger when you switch to Bob. *Also change look* applies the identity's model, hair and colours (Alice, Amy and Carol are female, Bob is male). **Back to me** restores your original name, id and look.
+The game uses both, which is why changing only one gives half access. With both changed, a ward owned by Amy treats you as its owner while you are Amy and as a stranger when you switch to Bob. *Also change look* applies the identity's model, hair and colours (Alice, Amy, Carol and Bjornita are female, Bob is male). **Back to me** restores your original name, id and look.
 
 ## The ward bench
 
 - **Spawn ward** (off, owned by you or by Alice), with a radius slider.
 - The nearest ward within 60 m is described live: owner, on/off, radius, permitted list, and whether *you* currently have access. A second line shows the game's own access check at your position.
 - **Switch:** turn on / off.
-- **Owner:** you, Alice, Amy, Bob, Carol, or any name.
-- **Permitted players:** add or remove you, Alice, Amy, Bob, Carol, any name, or clear all.
+- **Owner:** you, Alice, Amy, Bob, Carol, Bjornita, or any name.
+- **Permitted players:** add or remove you, Alice, Amy, Bob, Carol, Bjornita, any name, or clear all.
 - **Ready-made scenarios:** reset (mine, on, nobody else); stranger's ward on with no access; stranger's ward with you permitted; stranger's ward off; my ward on with Alice permitted; my ward off.
 - **Overlap test:** spawn a second overlapping ward owned by Bob.
+
+## Player 2: a second player at the same time
+
+*Play as* makes **you** someone else. **Player 2** is someone else connected **next to** you. *Connect Bjornita here* brings test player 2 into your world as a second client, with a character that owns things and answers like a real player's client would. *Bring Bjornita to me* moves her over, and *Disconnect* lets her leave the way a real client does. `[Automation] Player2` picks who player 2 is. In tests she is controlled with the `peer...` steps: see [Virtual players](Automation#virtual-players-a-second-client).
 
 ## In a test case
 

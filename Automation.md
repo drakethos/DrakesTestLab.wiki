@@ -223,6 +223,13 @@ Everything a test spawns is removed when it ends, unless the step says `"keep": 
 | `checkpoint` | `message` | Pauses and asks the tester Pass / Fail (recorded as a check; skipped unattended) |
 | `screenshot` | `name` | Saves a screenshot into the results folder |
 | `log` | `message` | Adds a line to the report |
+| `peerJoin` | `name` (default Bjornita: `[Automation] Player2`), position (default 3 m to your right), `as` (tag for her character), `puppet` (default true: a character in the world), `proxy` (default true: her client answers), `latency`, `drop` | Connects a [virtual player](#virtual-players-a-second-client) |
+| `peerLeave` | `name` (or `"*"` = all) | Disconnects her the way a leaving client does; her character is removed |
+| `peerMove` | `peer`, position or `to` | Moves her (and where the server thinks she is) |
+| `peerRpc` | `peer`, `method`, `args` + `types` (`int`, `uint`, `long`, `float`, `double`, `bool`, `string`, `byte`, `zdoid`); `target` (an object: sent to its owner) or `to` (`server`, `everybody`, a player); `sender` (forge the sender id: `host`, a player, a number); `wait` | Sends an RPC from her client. `"@Name"` in `args` is that player's id. Without `types`, whole numbers are int and `@Name` is long |
+| `peerOwn` | `peer` (`me` = back to you), `target` | Gives an object to her, as if her client had claimed it |
+| `peerSet` | `peer`, `target`, `key`, `value`, `type` (`string`, `int`, `long`, `float`, `bool`), `keepOwner` | Her client writes a value on the object (she takes it over first unless `keepOwner`) |
+| `peerClear` | `peer` (default all) | Forgets what she has received so far |
 
 ## Checks (asserts)
 
@@ -253,6 +260,9 @@ Everything a test spawns is removed when it ends, unless the step says `"keep": 
 | `containerHas` | `target`, `prefab` (optional), `count` (at least) or `expect` | A chest or other container holds it |
 | `uiEnabled` | `name`, `expect` | A button / toggle / field can be used right now (not greyed out) |
 | `hovering` | `target`, `expect` | The game is hovering that object (what the crosshair is on) |
+| `peerReceived` | `peer`, `method`, `target` (optional), `args` + `types` (`"*"` = any), `count` (at least, default 1), `max` | The server sent her that RPC. `"max": 0` = it must not have arrived |
+| `peerConnected` | `peer`, `expect` | She is (still) connected |
+| `zdoOwner` | `target`, `expect` (`me`, a virtual player's name, `none`) | Which client owns the object right now (not who built it: that is `owner`) |
 | `crosshair` | compare | The text shown at the crosshair matches: the game's hover text, or a UI Toolkit hover panel that replaces it (DrakeModsLibs' world hover). If it can lag a moment, wait for it: `{ "do": "wait", "until": { "check": "crosshair", "contains": "Workbench" }, "timeout": 3 }` |
 
 **Compare** fields: `expect` (equals, not case-sensitive; numbers compared as numbers), `contains`, `notContains`, `min`, `max`.
@@ -262,6 +272,40 @@ Messages, unlock pop-ups and tutorials are recorded even when they are hidden, s
 `uiVisible`, `uiText`, `uiEnabled`, `click`, `toggle` and `type` look in Unity UI first (the game and Jotunn menus) and then in UI Toolkit windows. Jotunn is not needed: its menus are ordinary Unity UI.
 
 `wait` with `until` doubles as a check in the middle of the steps (it fails the test if the condition never comes true).
+
+## Virtual players (a second client)
+
+Some bugs only show up with two players: who owns an object, what one client sends another, what a modified client could try. A **virtual player** gets you close without a second game. **Bjornita** (test player 2) or anyone else connects to the test world like a real client. She joins through the game's own connection code, has a character in the world, owns objects and sends and receives RPCs.
+
+```json
+{ "do": "peerJoin" },                                         // Bjornita (the [Automation] Player2 setting), 3 m to your right
+{ "do": "peerJoin", "name": "Bob", "dx": -2, "dz": 3 },
+{ "do": "peerRpc", "target": "chest", "method": "RPC_RequestOpen", "args": [ "@Bjornita" ], "types": [ "long" ] },
+{ "do": "check", "check": "peerReceived", "method": "RPC_OpenResponse", "types": [ "bool" ], "args": [ true ] },
+{ "do": "check", "check": "zdoOwner", "target": "chest", "expect": "Bjornita" },
+{ "do": "peerLeave" }
+```
+
+**What she does like a real second client:**
+- **Connects** through ZNet's own peer setup. She is on the player list and counts as connected, so objects she owns stay hers while she is near them, and come back to you when she leaves.
+- **Has a character.** A remote-player character on a ZDO she owns, with her player id, name and look. Mods that tie a sender to their character see her.
+- **Sends RPCs** with `peerRpc`. They arrive on the server exactly as a client's would, aimed at an object's owner or at the server, a player or everybody. She can also **lie**:
+  - a forged player id in the arguments (`"@me"`);
+  - a forged sender id (`"sender": "host"`).
+  That is how you test what a modified client could try.
+- **Receives RPCs.** Everything the server sends her is kept for `peerReceived`.
+- **Answers like her own client (proxy, on by default).** An RPC sent to her for an object she owns runs through the same mod code, as the owner, with her character as the local player. Her replies leave through her connection. So round trips complete:
+  - you press E on her chest and her client lets you in (and hands you the chest);
+  - Bob asks for a menu she holds and her client tells him she is using it.
+  `"proxy": false` keeps her silent, so you only record what she was sent.
+- **Writes object data** with `peerSet`, as her client does after changing something it owns. A mod that writes a name or a flag straight onto an object is tested with this.
+- **Lag and loss:** `"latency": 0.2` (seconds each way) and `"drop": 0.1` (share of packages lost) on `peerJoin` test a mod's retry logic.
+
+**What she cannot do:** run her *own* copy of the mods. There is one copy of each mod, its settings and its state, shared with your game, so per-client state (her open windows, her local config) is not separate. Network timing is simulated, not real. Use her for early detection, and keep a real two-player check for releases.
+
+Everything about virtual players is cleaned up when a test ends. The server's permitted list (whitelist) lets them in.
+
+**By hand:** F9 > Wards > *Player 2* connects, brings over or disconnects Bjornita while you play.
 
 ## Test hooks (for mod authors)
 
@@ -358,6 +402,7 @@ Start the game normally: it loads the test world, runs the suites, writes the re
 ```powershell
 .\tools\Run-TestLabSuites.ps1                                  # every suite, Gale profile drakeTest
 .\tools\Run-TestLabSuites.ps1 -Suites "DrakesRenameIt,LockSmith"
+.\tools\Run-TestLabSuites.ps1 -Suites "LockSmith/L-02,LockSmith-Net/N-04"   # single tests: start of the test name or file name
 .\tools\Run-TestLabSuites.ps1 -ProfilePath "$env:APPDATA\r2modmanPlus-local\Valheim\profiles\drakeTest"
 .\tools\Run-TestLabSuites.ps1 -Stay -StepDelay 0.5            # watch it, leave the game open
 .\tools\Run-TestLabSuites.ps1 -Suites DrakesRenameIt -Screenshots Always   # proof screenshots of every test
@@ -375,6 +420,8 @@ It starts Valheim through Steam with that mod profile and the `-testlab-run` swi
 dotnet msbuild DrakesRenameIt.csproj -p:RunTestLabSuites=true                      # suite named after the mod
 dotnet msbuild DrakesRenameIt.csproj -p:RunTestLabSuites=true -p:TestLabSuites=all
 ```
+
+**One game at a time (DrakeMods):** when several people or agents launch tests on one PC, `DrakesWorkshop\scripts\Valheim-Queue.ps1` keeps a first-come-first-served line. `Run-TestLabSuites.ps1`, `Test-All.ps1` and LockSmith's `Run-WardPasses.ps1` wait their turn by themselves (`-Priority` goes next, `-NoQueue` skips the line). For quick checks after a change, run single tests rather than whole suites.
 
 Requirements: Steam running and a desktop session on the PC (Valheim needs a GPU), so it runs on your machine, not on GitHub's servers.
 
