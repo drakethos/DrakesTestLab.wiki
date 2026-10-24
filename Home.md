@@ -14,6 +14,7 @@ Since 0.2.0 it also runs **automated tests** for your mod: JSON suites that set 
 | [[Toolbox]] | Every tab of the F9 toolbox, button by button |
 | [[Your First Test]] | Step by step: a suite, a test, another player, a test hook, the report, running it unattended |
 | [[Automation]] | Reference for automated tests: suites, every step and check, functions, test hooks, command line, results |
+| [[Recording Tests]] | Play a scenario once and save it as a test; the lab bar and its keys |
 | [[AI Assistants]] | Let Claude, Cursor or a chat assistant write suites and test hooks for your mod |
 | [[Test Cases]] | The JSON test case format: every field, defaults, order of operations, shipped cases |
 | [[Configuration]] | Every config key, its default and what it does |

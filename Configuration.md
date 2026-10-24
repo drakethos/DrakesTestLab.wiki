@@ -39,6 +39,12 @@ Every setting lives in `BepInEx/config/com.drakemods.testlab.cfg` (created on fi
 | `PickerKey` | `F8` | With the UI picker on, this key copies the name of the game button or window under the mouse. |
 | `NextStepKey` | `F7` | In step mode, run the next test step. |
 | `StopTestsKey` | `F6` | Stop the running tests. |
+| `RecorderCheckKey` | `F7` | While recording a test: add checks for what the crosshair is on. Keys can have modifiers: `Shift+F7`, `Ctrl+F7`, `Alt+F7`. |
+| `RecorderInventoryKey` | `Shift+F7` | While recording: add checks for everything you carry. |
+| `RecorderScreenshotKey` | `Ctrl+F7` | While recording: add a screenshot step. |
+| `RecorderPauseKey` | `Alt+F7` | While recording: pause / resume. |
+| `ManualPassKey` | `F7` | At a manual check (checkpoint): it passed. |
+| `ManualFailKey` | `Shift+F7` | At a manual check (checkpoint): it failed. |
 
 ## [Server]
 

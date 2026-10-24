@@ -140,9 +140,15 @@ Ward object:
 | `items` | object[] | `[]` | Items to give (below) |
 | `skills` | object[] | `[]` | Skills to raise (below) |
 | `spawns` | object[] | `[]` | Creatures to spawn (below) |
+| `pieces` | object[] | `[]` | A saved build: building pieces placed around you (below) |
+| `configs` | object[] | `[]` | Mod settings to set: `{ "guid", "section", "key", "value" }`. Inside a test they are put back when the test ends |
 | `commands` | string[] | `[]` | Raw Valheim console commands, run last |
 
-Item object: `prefab`, `count` (default `1`), `quality` (default `1`), `equip` (default `false`; `true` wears or wields it).
+Item object: `prefab`, `count` (default `1`), `quality` (default `1`), `equip` (default `false`; `true` wears or wields it), `crafter` (`me`, `Alice`, any name or `Name:12345`; empty = unowned, like loot), `data` (custom item data mods keep on the item: `[ { "key": "...", "value": "..." } ]`).
+
+Piece object: `prefab`, `dx` (right), `dy` (up), `dz` (ahead, default `3`) relative to where you stand and face, `yaw` (degrees, relative to your facing), `owner` (default `me`), `items` (a chest's contents, item objects) and `text` (a sign's text). Pieces a case built are removed by the test-state reset, so builds never stack up.
+
+You do not have to write these by hand: **Cases > Save the current setup as a case** writes a case from the game as it is ([[Toolbox]]).
 
 Skill object: `name` (e.g. `Swords`, `Blocking`, `Bows`, `Run`, `Jump`, `Crafting`) and `level` (default `100`); the skill is **raised by** that amount.
 

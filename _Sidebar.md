@@ -5,6 +5,7 @@
 - [[Toolbox]]
 - [[Your First Test]]
 - [[Automation]]
+- [[Recording Tests]]
 - [[AI Assistants]]
 - [[Test Cases]]
 - [[Configuration]]

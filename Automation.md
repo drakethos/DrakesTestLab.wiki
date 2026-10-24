@@ -187,7 +187,7 @@ Everything a test spawns is removed when it ends, unless the step says `"keep": 
 
 | Step | Fields | Does |
 |---|---|---|
-| `teleport` | `x`/`z`, `dx`/`dz`, or `to` (+ `distance`) | Moves you. Short hops are instant; long ones use the game teleport |
+| `teleport` | `x`/`z`, `dx`/`dz`, or `to` (+ `distance`); `yaw` | Moves you (and with `yaw`, turns you to face that way). Short hops are instant; long ones use the game teleport |
 | `face` | `target` or `x`/`z`, `dx`/`dz` | Turns you and your view towards it |
 | `wait` | `seconds`, or `until` (a check) + `timeout` | Waits; with `until`, fails if the check never becomes true |
 | `spawn` | `prefab`, position, `count`, `level`, `yaw`, `owner`, `as`, `keep`; wards: `enabled`, `permitted`, `radius` | Places objects, building pieces (with an owner), creatures or wards |
@@ -201,7 +201,7 @@ Everything a test spawns is removed when it ends, unless the step says `"keep": 
 | `case` | `name` | Applies a test case from the cases folder |
 | `use` | `block`, `args` (or args straight on the step) | Runs a [block](#blocks-shared-steps) or [function](#functions) in its place. Functions can also be called by name |
 | `setConfig` | `values`: `{ "Section/Key": value, ... }`, or `section`, `key`, `value`; `guid` defaults to the suite's first required mod | Changes config **for this test only** (put back when the test ends) |
-| `interact` | `target`, `alt`, `hold` | Uses the object, as if you pressed E on it. The game's answer becomes `lastResult`. Some pieces answer `true` even when a ward refuses (a chest does), so check the outcome (`uiVisible`, `containerHas`) rather than `lastResult` |
+| `interact` | `target`, `alt`, `hold`, `asPlayer` (press E through the player's own path, as a real key press) | Uses the object, as if you pressed E on it. The game's answer becomes `lastResult`. Some pieces answer `true` even when a ward refuses (a chest does), so check the outcome (`uiVisible`, `containerHas`) rather than `lastResult` |
 | `click` | `button` | Clicks a visible button (or flips a toggle) found by object name, label text or path. Works on Unity UI windows (the game, Jotunn) and UI Toolkit windows; in UI Toolkit anything clickable by its text also works (a DrakeModsLibs switch row, a card) |
 | `toggle` | `name`, `value` | Sets a toggle |
 | `type` | `field`, `text`, `submit` | Types into a text field (found by its title or name). `"field": "*"` = the text box that just opened: the game's own prompt (signs, portals) or the topmost UI Toolkit window. `"submit": true` confirms the game's prompt (its OK / Enter), so a sign saves its text |
@@ -216,6 +216,7 @@ Everything a test spawns is removed when it ends, unless the step says `"keep": 
 | `hook` | `name`, `args`, `as`; optional `expect` / `contains` / `notContains`, `label`, `stop` | Calls a **test hook** a mod exposes (below). With a compare field the answer is also recorded as a check |
 | `check` | `check` + that check's fields, `label`, `stop`, `screenshot` | A check in the middle of the steps. A failed check fails the test, but the steps go on unless `"stop": true` |
 | `store` | `target`, `prefab`, `count` (default the whole stack), `index` / `match` | Puts a stack from your inventory into a chest or other container, like dragging it in (custom data and crafter come along) |
+| `take` | `target`, `prefab`, `count` (default all) | Takes items out of a container into your inventory, like dragging them out |
 | `destroy` | `target` | Removes an object |
 | `reset` | | The test-state reset |
 | `relog` | `timeout` (default 180 s) | Persistence check: saves, logs out to the main menu and loads the **same** world and character back in (no game restart, nothing reset). Tagged objects are found again afterwards. Give the test a `timeout` of a few minutes |

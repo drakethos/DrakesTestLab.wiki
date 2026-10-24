@@ -1,6 +1,8 @@
 # The toolbox (F9)
 
-Press **F9** (config `[Dev] MenuKey`). The window can be dragged; `[Dev] UiScale` scales it. Most buttons run the same logic the console commands use, so they work with the dev commands the mod switches on for you.
+Press **F9** (config `[Dev] MenuKey`). The tabs are grouped down the left side: **Play** (World, Player, Spawn), **Scenario** (Rules, Cases, Wards), **Tests** (Tests, Record) and **Tools** (Inspect, Mods, Log, Session). The header shows what is going on (REC, Testing, Playing as ...). Drag the window by its header, resize it from the bottom-right corner; `[Dev] UiScale` scales it. Most buttons run the same logic the console commands use, so they work with the dev commands the mod switches on for you.
+
+While you record a test, answer a manual check or step through a test, a small **lab bar** at the top of the screen has the buttons and keys you need, so the big window can stay closed (see [[Recording Tests]]).
 
 ## World
 
@@ -19,7 +21,9 @@ Press **F9** (config `[Dev] MenuKey`). The window can be dragged; `[Dev] UiScale
 - **Skills:** pick a skill, raise by a set amount, max it, or max all skills.
 - **Teleport:** to X,Z (you land on the ground there), to world origin, save the current position and return to it.
 
-## Lab
+## Rules
+
+(Called Lab before 0.3.)
 
 ![Lab tab](https://raw.githubusercontent.com/drakethos/DrakesTestLab/main/docs/images/toolbox-lab.png)
 
@@ -44,6 +48,8 @@ A small panel appears beside the crafting window and the build menu: station lev
 ## Cases
 
 Apply, auto-load and reset test cases. See [[Test Cases]].
+
+**Save the current setup as a case:** set the dials, fill your bag, build what you need, then save it all as a case. Tick what to include: world (time, weather, keys, bosses), rules, modes, who you play as, where you stand, inventory (with who made each item and its custom data), skills, wards and buildings around you (chests with their contents, signs with their text; the lab's own arena and house are left out) and the mod settings you changed. **Copy JSON** puts it on the clipboard instead.
 
 ![Cases tab](https://raw.githubusercontent.com/drakethos/DrakesTestLab/main/docs/images/cases-tab.png)
 
@@ -75,6 +81,10 @@ The BepInEx log live. Filter by errors, warnings and info, by source (each mod i
 
 Reset (back to the menu and into a fresh world), save, quit, re-bake the world template, the startup toggles (keep world / keep character, new characters start clean, dev commands, debug mode, skip intro, info overlay), UI scale, and a console box that runs any Valheim console command.
 
+## Record
+
+Record what you do as a test: **Record**, play, add checks (F7 / Shift+F7 / Ctrl+F7 on the lab bar), stop and save into a suite. The steps list lets you remove anything you did by accident. See [[Recording Tests]].
+
 ## Tests
 
 Runs the automated test suites (see [[Your First Test]] and [[Automation]]).
@@ -86,4 +96,4 @@ Runs the automated test suites (see [[Your First Test]] and [[Automation]]).
 - **Last run:** the summary and the path of `results/latest.html` (copy button).
 - **UI picker:** hover any game button or window with the toolbox closed and press `F8` to copy its name for a `click` step or `uiVisible` check.
 - **Test hooks from mods** and the names of every step and check.
-- A Pass / Fail prompt appears here when a manual test reaches a `checkpoint`.
+- When a manual test reaches a `checkpoint`, the question shows on the lab bar with Pass (`F7`) and Fail (`Shift+F7`); the game stays in view.
