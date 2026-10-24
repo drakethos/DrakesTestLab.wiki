@@ -95,6 +95,7 @@ Every setting lives in `BepInEx/config/com.drakemods.testlab.cfg` (created on fi
 | `OverlayKey` | `F10` | Key to toggle the compact info overlay (Unity KeyCode name). |
 | `ShowOverlay` | `false` | Show the compact info overlay (FPS, position, biome, time). |
 | `UiScale` | `1` | Toolbox UI scale. |
+| `UiOpacity` | `1` | How solid the lab window's panels are (0.3 to 1; lower = see the game through it). Text stays readable. Also a slider in the window header. |
 | `HotReloadEnabled` | `true` | Watch cfg file and reload on save. |
 | `HotReloadDebounceMs` | `500` | Debounce ms for cfg file watcher. |
 | `MenuKey` | `F9` | Key to open test control panel (Unity KeyCode name). |

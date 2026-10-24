@@ -2,7 +2,7 @@
 
 Testing a mod that touches wards, chests, locks or anything ownership-based normally needs a second player. The **Wards** tab stages any scenario on your own: you can spawn a ward, give it any owner, switch it on and off, edit its permitted list, and even *become* another player.
 
-![Wards tab](https://raw.githubusercontent.com/drakethos/DrakesTestLab/main/docs/images/ward-bench.png)
+![Wards tab](https://raw.githubusercontent.com/drakethos/DrakesTestLab/main/docs/images/tab-wards.png)
 
 ## Identities
 

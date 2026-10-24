@@ -10,9 +10,13 @@ edit and run like any other.
    around you, the mod settings you changed and where you stand, so it starts exactly where you did.
 3. Press **Record**. The lab closes and the **lab bar** appears at the top of the screen.
 4. Play the scenario. Every action becomes a step.
-5. Add checks as you go (below), then press **F9** (or **Stop & save** on the bar) and save the test into a suite.
+5. Add checks as you go (below), then **Stop & save** on the bar and save the test into a suite.
 
 The saved file is ordinary JSON (`config/DrakesTestLab/suites/<Suite>/<test>.json`): rename tags, delete steps, add checks by hand.
+
+![The lab bar while recording](https://raw.githubusercontent.com/drakethos/DrakesTestLab/main/docs/images/lab-bar-recording.png)
+
+![With the lab window open the bar moves to the bottom](https://raw.githubusercontent.com/drakethos/DrakesTestLab/main/docs/images/lab-bar-with-window.png)
 
 ## What becomes a step
 
@@ -40,9 +44,9 @@ The saved file is ordinary JSON (`config/DrakesTestLab/suites/<Suite>/<test>.jso
 | **Shift+F7** | Check my inventory | `hasItem` for everything you carry (count, and who made it) |
 | **Ctrl+F7** | Screenshot | a `screenshot` step (the image goes into the report) |
 | **Alt+F7** | Pause / Resume | nothing is recorded while paused |
-| **F9** | Stop & save | stops and opens the Record tab to save |
+| | Stop & save | stops and opens the Record tab to save |
 
-The bar's buttons can also be clicked whenever the cursor is free (inventory open). In the Record tab you can add a check that a
+The bar's buttons can also be clicked whenever the cursor is free: open the inventory, or press **F9** (the bar moves to the bottom of the screen, above the lab window, and keeps recording). In the Record tab you can add a check that a
 text is on screen and a note for the report, and remove steps you did by accident.
 
 ## Replaying

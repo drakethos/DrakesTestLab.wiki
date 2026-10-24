@@ -2,7 +2,7 @@
 
 A test case is a small JSON file that sets the whole test session up in one go: world, arena, rules, player, inventory, wards, spawns. Instead of clicking through the toolbox every time, you describe the scenario once and apply it with one button, or have the game apply it automatically on every launch. Claude (or any editor) can write them for you.
 
-![Cases tab](https://raw.githubusercontent.com/drakethos/DrakesTestLab/main/docs/images/cases-tab.png)
+![Cases tab](https://raw.githubusercontent.com/drakethos/DrakesTestLab/main/docs/images/tab-cases.png)
 
 ## Where they live and how to apply them
 

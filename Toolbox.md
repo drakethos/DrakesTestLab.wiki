@@ -1,12 +1,14 @@
 # The toolbox (F9)
 
-Press **F9** (config `[Dev] MenuKey`). The tabs are grouped down the left side: **Play** (World, Player, Spawn), **Scenario** (Rules, Cases, Wards), **Tests** (Tests, Record) and **Tools** (Inspect, Mods, Log, Session). The header shows what is going on (REC, Testing, Playing as ...). Drag the window by its header, resize it from the bottom-right corner; `[Dev] UiScale` scales it. Most buttons run the same logic the console commands use, so they work with the dev commands the mod switches on for you.
+Press **F9** (config `[Dev] MenuKey`). The tabs are grouped down the left side: **Play** (World, Player, Spawn), **Scenario** (Rules, Cases, Wards), **Tests** (Tests, Record) and **Tools** (Inspect, Mods, Log, Session). The header shows what is going on (REC, Testing, Playing as ...). Drag the window by its header, resize it from the bottom-right corner, and use **Opacity** in the header to see the game through it (`[Dev] UiOpacity`). Scrolling the window no longer zooms the camera; `[Dev] UiScale` scales it. Most buttons run the same logic the console commands use, so they work with the dev commands the mod switches on for you.
+
+![The lab window at 60% opacity](https://raw.githubusercontent.com/drakethos/DrakesTestLab/main/docs/images/opacity-60.png)
 
 While you record a test, answer a manual check or step through a test, a small **lab bar** at the top of the screen has the buttons and keys you need, so the big window can stay closed (see [[Recording Tests]]).
 
 ## World
 
-![World tab](https://raw.githubusercontent.com/drakethos/DrakesTestLab/main/docs/images/toolbox-world.png)
+![World tab](https://raw.githubusercontent.com/drakethos/DrakesTestLab/main/docs/images/tab-world.png)
 
 - **Time of day:** slider and *Freeze time at slider value*; quick buttons Midnight, Dawn, Morning, Noon, Dusk; skip +1 hour / +6 hours / +1 day or sleep to morning.
 - **Game speed:** slider, Pause / 1x / 3x.
@@ -15,6 +17,8 @@ While you record a test, answer a manual check or step through a test, a small *
 - **World keys and map:** *Unlock all pieces*, *Unlock all recipes*, set/remove/list/reset keys by name, explore or reset the map.
 
 ## Player
+
+![Player tab](https://raw.githubusercontent.com/drakethos/DrakesTestLab/main/docs/images/tab-player.png)
 
 - **Modes:** god, ghost (no aggro), fly, no build cost, creatures hostile, infinite stamina; heal, empty stomach, free-fly camera.
 - **Kits:** builder kit, combat kit, clear inventory, reset character data.
@@ -25,7 +29,7 @@ While you record a test, answer a manual check or step through a test, a small *
 
 (Called Lab before 0.3.)
 
-![Lab tab](https://raw.githubusercontent.com/drakethos/DrakesTestLab/main/docs/images/toolbox-lab.png)
+![Rules tab](https://raw.githubusercontent.com/drakethos/DrakesTestLab/main/docs/images/tab-rules.png)
 
 - **Crafting stations:** *super stations* on/off, level `-` / `+` / Max (7). With them on, every station is that level and ignores the roof and fire requirements.
 - **Recipe and build cost:** multiplier slider with Free / Half / Normal / Double.
@@ -51,7 +55,7 @@ Apply, auto-load and reset test cases. See [[Test Cases]].
 
 **Save the current setup as a case:** set the dials, fill your bag, build what you need, then save it all as a case. Tick what to include: world (time, weather, keys, bosses), rules, modes, who you play as, where you stand, inventory (with who made each item and its custom data), skills, wards and buildings around you (chests with their contents, signs with their text; the lab's own arena and house are left out) and the mod settings you changed. **Copy JSON** puts it on the clipboard instead.
 
-![Cases tab](https://raw.githubusercontent.com/drakethos/DrakesTestLab/main/docs/images/cases-tab.png)
+![Cases tab](https://raw.githubusercontent.com/drakethos/DrakesTestLab/main/docs/images/tab-cases.png)
 
 ## Wards
 
@@ -59,13 +63,13 @@ The ward test bench and *Play as*. See [[Wards and Play As]].
 
 ## Spawn
 
-![Spawn tab](https://raw.githubusercontent.com/drakethos/DrakesTestLab/main/docs/images/toolbox-spawn.png)
+![Spawn tab](https://raw.githubusercontent.com/drakethos/DrakesTestLab/main/docs/images/tab-spawn.png)
 
 Quick creature buttons, plus search across creatures, items, pieces or everything. Choose amount, creature level and item quality, then **Spawn in front of me**, **Give to inventory** or **Copy name**. Clean-up buttons kill or tame nearby creatures and remove dropped items.
 
 ## Inspect
 
-![Inspect tab](https://raw.githubusercontent.com/drakethos/DrakesTestLab/main/docs/images/toolbox-inspect.png)
+![Inspect tab](https://raw.githubusercontent.com/drakethos/DrakesTestLab/main/docs/images/tab-inspect.png)
 
 Your position, biome, health, stamina, weight and the world's object count. Under *Looking at* it shows the object in your crosshair: prefab name, components, ZDO id and owner, creature or structure health. Buttons: copy the prefab name, send it to the Spawn tab, or destroy it. **Dump piece data** writes a report of roof, wall, floor, beam and pole pieces (collider tags, sizes, slope) to `config/DrakesTestLab/piece-dump.txt`.
 
@@ -75,17 +79,25 @@ Every loaded plugin with its version and GUID (copy button), and **Reload all mo
 
 ## Log
 
+![Log tab](https://raw.githubusercontent.com/drakethos/DrakesTestLab/main/docs/images/tab-log.png)
+
 The BepInEx log live. Filter by errors, warnings and info, by source (each mod is its own source, so a mod's errors are one click away) and by text. Click a line to copy it. The tab title shows the error count.
 
 ## Session
+
+![Session tab](https://raw.githubusercontent.com/drakethos/DrakesTestLab/main/docs/images/tab-session.png)
 
 Reset (back to the menu and into a fresh world), save, quit, re-bake the world template, the startup toggles (keep world / keep character, new characters start clean, dev commands, debug mode, skip intro, info overlay), UI scale, and a console box that runs any Valheim console command.
 
 ## Record
 
+![Record tab](https://raw.githubusercontent.com/drakethos/DrakesTestLab/main/docs/images/tab-record.png)
+
 Record what you do as a test: **Record**, play, add checks (F7 / Shift+F7 / Ctrl+F7 on the lab bar), stop and save into a suite. The steps list lets you remove anything you did by accident. See [[Recording Tests]].
 
 ## Tests
+
+![Tests tab](https://raw.githubusercontent.com/drakethos/DrakesTestLab/main/docs/images/tab-tests.png)
 
 Runs the automated test suites (see [[Your First Test]] and [[Automation]]).
 
