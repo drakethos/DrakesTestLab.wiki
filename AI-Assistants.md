@@ -33,3 +33,12 @@ config file. Ask for each file as its own code block.
 
 A complete real example: Drake's RenameIt keeps its suites in `Tests/suites/` (49 automated tests, a manual suite, and
 `Tests/COVERAGE.md` mapping its test sheet).
+
+## If your assistant cannot open GitHub
+
+Since 0.4.6 the mod copies `TESTLAB-AUTHORING.md` and `CHAT-PROMPT.md` to `BepInEx/config/DrakesTestLab/docs/`, so you can attach them from disk. Many assistants cannot open normal github.com pages but can read the raw text:
+
+- https://raw.githubusercontent.com/drakethos/DrakesTestLab/main/ai/TESTLAB-AUTHORING.md
+- https://raw.githubusercontent.com/drakethos/DrakesTestLab/main/ai/CHAT-PROMPT.md
+
+If it still cannot, save the file into your project folder or paste its text into the chat.
