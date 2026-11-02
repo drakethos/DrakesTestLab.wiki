@@ -202,7 +202,7 @@ Everything a test spawns is removed when it ends, unless the step says `"keep": 
 | `use` | `block`, `args` (or args straight on the step) | Runs a [block](#blocks-shared-steps) or [function](#functions) in its place. Functions can also be called by name |
 | `setConfig` | `values`: `{ "Section/Key": value, ... }`, or `section`, `key`, `value`; `guid` defaults to the suite's first required mod | Changes config **for this test only** (put back when the test ends) |
 | `interact` | `target`, `alt`, `hold`, `asPlayer` (press E through the player's own path, as a real key press) | Uses the object, as if you pressed E on it. The game's answer becomes `lastResult`. Some pieces answer `true` even when a ward refuses (a chest does), so check the outcome (`uiVisible`, `containerHas`) rather than `lastResult` |
-| `click` | `button` | Clicks a visible button (or flips a toggle) found by object name, label text or path. Works on Unity UI windows (the game, Jotunn) and UI Toolkit windows; in UI Toolkit anything clickable by its text also works (a DrakeModsLibs switch row, a card) |
+| `click` | `button`, `nth` (0 = first) | Clicks a visible button (or flips a toggle) found by object name, label text or path. Rich text tags are ignored when matching; `nth` picks one of several UI Toolkit elements with the same label (an up arrow on every row); a disabled button fails the step, as a player could not click it. Works on Unity UI windows (the game, Jotunn) and UI Toolkit windows; in UI Toolkit anything clickable by its text also works (a DrakeModsLibs switch row, a card) |
 | `toggle` | `name`, `value` | Sets a toggle |
 | `type` | `field`, `text`, `submit` | Types into a text field (found by its title or name). `"field": "*"` = the text box that just opened: the game's own prompt (signs, portals) or the topmost UI Toolkit window. `"submit": true` confirms the game's prompt (its OK / Enter), so a sign saves its text |
 | `pressKey` | `button` (game button: `Use`, `Inventory`, `Jump`, `Attack`...) or `key` (Unity key name), `frames` | A fake key press the game reads as real input |
@@ -213,7 +213,7 @@ Everything a test spawns is removed when it ends, unless the step says `"keep": 
 | `setLanguage` | `language` (e.g. `Spanish`) | Switches the game language for this test; switched back when it ends |
 | `closeUi` | | Closes the inventory, text input and game menu |
 | `invoke` | `method` (`Namespace.Type.Method`), `args` | Calls a static method; its return value becomes `lastResult` |
-| `hook` | `name`, `args`, `as`; optional `expect` / `contains` / `notContains`, `label`, `stop` | Calls a **test hook** a mod exposes (below). With a compare field the answer is also recorded as a check |
+| `hook` | `name`, `args`, `as`; optional `expect` / `contains` / `notContains` / `regex`, `label`, `stop` | Calls a **test hook** a mod exposes (below). With a compare field the answer is also recorded as a check |
 | `check` | `check` + that check's fields, `label`, `stop`, `screenshot` | A check in the middle of the steps. A failed check fails the test, but the steps go on unless `"stop": true` |
 | `store` | `target`, `prefab`, `count` (default the whole stack), `index` / `match` | Puts a stack from your inventory into a chest or other container, like dragging it in (custom data and crafter come along) |
 | `take` | `target`, `prefab`, `count` (default all) | Takes items out of a container into your inventory, like dragging them out |
@@ -265,7 +265,7 @@ Everything a test spawns is removed when it ends, unless the step says `"keep": 
 | `zdoOwner` | `target`, `expect` (`me`, a virtual player's name, `none`) | Which client owns the object right now (not who built it: that is `owner`) |
 | `crosshair` | compare | The text shown at the crosshair matches: the game's hover text, or a UI Toolkit hover panel that replaces it (DrakeModsLibs' world hover). If it can lag a moment, wait for it: `{ "do": "wait", "until": { "check": "crosshair", "contains": "Workbench" }, "timeout": 3 }` |
 
-**Compare** fields: `expect` (equals, not case-sensitive; numbers compared as numbers), `contains`, `notContains`, `min`, `max`.
+**Compare** fields: `expect` (equals, not case-sensitive; numbers compared as numbers), `contains`, `notContains`, `regex` (the answer matches a pattern), `min`, `max`.
 
 Messages, unlock pop-ups and tutorials are recorded even when they are hidden, so a test can check them without them cluttering the screen.
 
