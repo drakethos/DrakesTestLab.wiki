@@ -188,7 +188,7 @@ Everything a test spawns is removed when it ends, unless the step says `"keep": 
 | Step | Fields | Does |
 |---|---|---|
 | `teleport` | `x`/`z`, `dx`/`dz`, or `to` (+ `distance`); `yaw` | Moves you (and with `yaw`, turns you to face that way). Short hops are instant; long ones use the game teleport |
-| `face` | `target` or `x`/`z`, `dx`/`dz` | Turns you and your view towards it |
+| `face` | `target` or `x`/`z`, `dx`/`dz`; optional tilt: `up` / `down` / `dy` (metres above or below the point), `left` / `right` (metres sideways), `pitch` (degrees, + looks up), `yawOffset` (degrees, + turns right), `y` (an absolute aim height with `x`/`z`) | Turns you and your view towards it. With no tilt option the view stays level, as before. With one, the view tilts like the mouse, third-person camera included, and the aim is held a few frames while the camera settles. With only `pitch` (no target) it tilts where you already face: `{ "do": "face", "pitch": 30 }` |
 | `wait` | `seconds`, or `until` (a check) + `timeout` | Waits; with `until`, fails if the check never becomes true |
 | `spawn` | `prefab`, position, `count`, `level`, `yaw`, `owner`, `as`, `keep`; wards: `enabled`, `permitted`, `radius` | Places objects, building pieces (with an owner), creatures or wards |
 | `give` | `prefab`, `count`, `quality`, `equip`, `crafter`; or `materialsFor` (+ `count`, `quality`) | Adds items to the inventory. Without `crafter` they are unowned, like loot. `materialsFor` gives what an item's recipe (or a building piece) costs; with `craft` `"free": false` that is a real-cost craft |
@@ -209,7 +209,7 @@ Everything a test spawns is removed when it ends, unless the step says `"keep": 
 | `holdKey` | `key` (`Shift`, `Ctrl`, `Alt`, `LeftShift`, `F1`... or `Ctrl+Alt`), `on` (default true) | Holds keys down until released (`releaseKeys`) or the test ends. The game and mods read them as really held |
 | `releaseKeys` | | Lets go of every held key |
 | `itemClick` | `prefab`, `index`/`match`, `button` (`right` default, `left`), `mods` (`Shift`, `Ctrl+Alt`...) | Opens the inventory and clicks that slot with the keys held, like a player (e.g. Shift + right-click opens a mod's item menu) |
-| `lookAt` | `target`, `distance` (default 2), `timeout` | Walks up to the target (`distance` metres from its position, standing on the floor there) and aims the crosshair at it, then waits until the game hovers it steadily (or, for walls and floors, the crosshair is on it). If something blocks the view it tries the other sides |
+| `lookAt` | `target`, `distance` (default 2), `timeout` | Walks up to the target (`distance` metres from its position, standing on the floor there) and aims the crosshair at it, then waits until the game hovers it steadily (or, for walls and floors, the crosshair is on it). If something blocks the view it tries the other sides. Takes the same tilt options as `face` (`up`, `down`, `dy`, `left`, `right`, `pitch`, `yawOffset`); with any of them it does not wait for a hover, it holds that view a few frames and finishes, e.g. `{ "do": "lookAt", "target": "tree", "up": 1.5 }` aims 1.5 m up the trunk |
 | `setLanguage` | `language` (e.g. `Spanish`) | Switches the game language for this test; switched back when it ends |
 | `closeUi` | | Closes the inventory, text input and game menu |
 | `invoke` | `method` (`Namespace.Type.Method`), `args` | Calls a static method; its return value becomes `lastResult` |
