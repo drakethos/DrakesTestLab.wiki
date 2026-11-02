@@ -209,6 +209,7 @@ Everything a test spawns is removed when it ends, unless the step says `"keep": 
 | `holdKey` | `key` (`Shift`, `Ctrl`, `Alt`, `LeftShift`, `F1`... or `Ctrl+Alt`), `on` (default true) | Holds keys down until released (`releaseKeys`) or the test ends. The game and mods read them as really held |
 | `releaseKeys` | | Lets go of every held key |
 | `itemClick` | `prefab`, `index`/`match`, `button` (`right` default, `left`), `mods` (`Shift`, `Ctrl+Alt`...) | Opens the inventory and clicks that slot with the keys held, like a player (e.g. Shift + right-click opens a mod's item menu) |
+| `uiHover` / `uiRelease` | `icon` (item prefab: the slot that draws its icon), or `text`, `name`, `x`/`y`, `fx`/`fy`; `until` (text to wait for; every match is tried in turn), `nth`, `where`, `wait` (default 1), `hold` (default true) | Rests the game's own virtual mouse on a piece of UI, so tooltips and hover states open. No operating-system mouse moves, nobody has to be at the PC. `uiRelease` parks it. Read the tooltip afterwards with `screenText` |
 | `lookAt` | `target`, `distance` (default 2), `timeout` | Walks up to the target (`distance` metres from its position, standing on the floor there) and aims the crosshair at it, then waits until the game hovers it steadily (or, for walls and floors, the crosshair is on it). If something blocks the view it tries the other sides. Takes the same tilt options as `face` (`up`, `down`, `dy`, `left`, `right`, `pitch`, `yawOffset`); with any of them it does not wait for a hover, it holds that view a few frames and finishes, e.g. `{ "do": "lookAt", "target": "tree", "up": 1.5 }` aims 1.5 m up the trunk |
 | `setLanguage` | `language` (e.g. `Spanish`) | Switches the game language for this test; switched back when it ends |
 | `closeUi` | | Closes the inventory, text input and game menu |
@@ -264,6 +265,7 @@ Everything a test spawns is removed when it ends, unless the step says `"keep": 
 | `peerConnected` | `peer`, `expect` | She is (still) connected |
 | `zdoOwner` | `target`, `expect` (`me`, a virtual player's name, `none`) | Which client owns the object right now (not who built it: that is `owner`) |
 | `crosshair` | compare | The text shown at the crosshair matches: the game's hover text, or a UI Toolkit hover panel that replaces it (DrakeModsLibs' world hover). If it can lag a moment, wait for it: `{ "do": "wait", "until": { "check": "crosshair", "contains": "Workbench" }, "timeout": 3 }` |
+| `screenText` | compare, `under` | Every text the UI shows right now (TextMeshPro, Text and UI Toolkit, rich text removed). `under` limits it to objects whose path contains that text. Use after `uiHover` to read a tooltip |
 
 **Compare** fields: `expect` (equals, not case-sensitive; numbers compared as numbers), `contains`, `notContains`, `regex` (the answer matches a pattern), `min`, `max`.
 
