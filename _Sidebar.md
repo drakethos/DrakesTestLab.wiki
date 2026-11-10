@@ -2,6 +2,7 @@
 
 - [[Home]]
 - [[Getting Started]]
+- [[Worlds and Save Modes]]
 - [[Toolbox]]
 - [[Your First Test]]
 - [[Automation]]

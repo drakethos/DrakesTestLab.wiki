@@ -87,7 +87,13 @@ The BepInEx log live. Filter by errors, warnings and info, by source (each mod i
 
 ![Session tab](https://raw.githubusercontent.com/drakethos/DrakesTestLab/main/docs/images/tab-session.png)
 
-Reset (back to the menu and into a fresh world), save, quit, re-bake the world template, the startup toggles (keep world / keep character, new characters start clean, dev commands, debug mode, skip intro, info overlay), UI scale, and a console box that runs any Valheim console command.
+The top of the tab shows the active save mode, the live world and character names, and which template they came from.
+
+**Reset world + player** returns to the menu and runs the usual deploy for the current mode (a fresh copy in `EphemeralFresh`; the same world in Reuse and Persistent). **Save world now** and **Quit game** do what they say; quitting deletes nothing. **Re-bake blank world template** generates a brand-new empty world (seed `TestWorld`), overwrites the template, and quits — it is not a snapshot of the world you were just playing in.
+
+Startup toggles: keep world / keep character (these only apply in `EphemeralFresh`), new characters start clean, dev commands, debug mode, skip intro, info overlay. UI scale, and a console box that runs any Valheim console command (including `testlab.reset` and `testlab.savemode`).
+
+The three save modes, custom templates, and how to make your own resetting world are in [[Worlds and Save Modes]].
 
 ## Record
 

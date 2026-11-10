@@ -10,7 +10,7 @@ Always check `BepInEx/LogOutput.log` (or the F9 **Log** tab) first. Lines from t
 
 ## Loading takes a long time
 
-The world should load from a ready-made folder in seconds. A long wait with location-placement messages means the world was regenerated: check that `Assets/Presets/templates/TestLab/` exists in the plugin folder and contains `_manifest.txt`. You can rebuild it with **Session > Re-bake blank world template**.
+The world should load from a ready-made folder in seconds. A long wait with location-placement messages means the world was regenerated: check that `Assets/Presets/templates/TestLab/` exists in the plugin folder and contains `_manifest.txt`. You can rebuild a blank one with **Session > Re-bake blank world template** (this overwrites the template with a brand-new empty world; it does not save the world you were playing in). See [[Worlds and Save Modes]].
 
 ## The house or stations are missing
 
@@ -43,7 +43,15 @@ You are probably on an old build that only changed one of your two ids. Update t
 
 ## The game "crashed" after a bake
 
-**Re-bake blank world template** quits the game by itself when it is finished. Launch again.
+**Re-bake blank world template** quits the game by itself when it is finished. Launch again. A dated copy of the bake is also written to `BepInEx/config/DrakesTestLab/baked/`.
+
+## My custom world did not load
+
+If you set `TemplateWorldFile` or `EphemeralWorldName` to a name of your own and Fast Boot cannot load it within 45 seconds, the mod copies and tries `TestLab` / `TestBjorn` instead. Look for `FastBoot` lines in the log. Check that the template folder exists under `Assets/Presets/templates/<name>/` and contains a `_main.*.fwl2` file. After a Gale or Hexium update the plugin folder is replaced, so a custom template you left there will be gone unless you kept a backup. See [[Worlds and Save Modes]].
+
+## A world I care about disappeared
+
+`EphemeralFresh` deletes whatever world is named `EphemeralWorldName` (default `TestLab`) on every launch. If you had a real world of that name, it is gone. Use a unique `EphemeralWorldName`, or keep long-term test work in `Persistent` mode under `TestWorldPersistent`.
 
 ## Friends cannot join
 

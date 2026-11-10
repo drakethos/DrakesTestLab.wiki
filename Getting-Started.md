@@ -9,7 +9,7 @@ It is a developer tool. Use a separate mod profile for testing, with the mod you
 ## What happens on launch
 
 1. The main menu is skipped (no intro either).
-2. The old `TestLab` world and `TestBjorn` character are deleted, then recreated: the world is copied from a ready-made template (no world generation wait) and the character is created brand new (no gear, no skills).
+2. In the default `EphemeralFresh` mode, the old `TestLab` world and `TestBjorn` character are deleted, then recreated: the world is copied from a ready-made template (no world generation wait) and the character is created brand new (no gear, no skills). Other modes keep the world; see [[Worlds and Save Modes]].
 3. The game loads straight into the world.
 4. The **arena** is built: the area around your spawn is cleared of trees, bushes and rocks (the spawn standing stones stay) and levelled flat, and a roofed house is built beside it with every crafting station, fire pits under the cauldron, mead ketill and cooking spit, a chest, a bed and a hearth.
 5. If `[Case] OnLoad` names a test case, it is applied.
@@ -30,10 +30,11 @@ To test your mod automatically, follow [[Your First Test]]. Hotkeys for test run
 
 ## Resetting
 
-- **Session > Reset world + player** returns to the main menu inside the running game and loads straight back into a fresh world and character, with every mod still loaded. The mod never starts or relaunches another process.
-- Logging out of the game triggers the same reset (`[Menu] LogoutMeansReset`).
-- To keep what you built or your inventory across a restart, turn on **Keep world** and/or **Keep character** in the Session tab (config `[Save] KeepWorld`, `KeepCharacter`).
-- **Cases > Reset state now** clears rules, modes, inventory, skills, discovery, boss keys, test wards, play-as identity and time/weather *without* restarting.
+- **Session > Reset world + player** returns to the main menu inside the running game and loads the world again, with every mod still loaded. In the default Fresh mode that is a new copy of the template and a new character. The mod never starts or relaunches another process.
+- Logging out of the game triggers the same reset (`[Menu] LogoutMeansReset`). Quitting the game deletes nothing; the next launch applies the current mode.
+- To keep what you built or your inventory across a Fresh restart, turn on **Keep world** and/or **Keep character** in the Session tab (config `[Save] KeepWorld`, `KeepCharacter`). Those toggles only apply in `EphemeralFresh`.
+- **Cases > Reset state now** clears rules, modes, inventory, skills, discovery, boss keys, test wards, play-as identity and time/weather *without* returning to the menu, and does not touch the world files.
+- The full picture (the three save modes, custom templates, and making your own resetting world) is in [[Worlds and Save Modes]].
 
 ## Letting friends join
 
@@ -53,21 +54,16 @@ Good to know:
 - The Session tab shows what was applied this launch and who is online. Cheats and the toolbox stay host-only.
 - With *Keep world* off the world is rebuilt on every launch, so guests are dropped on a reset; ask them to rejoin.
 
-## Save modes
+## Save modes and your own world
 
-`[Save] Mode`:
+The default mode, `EphemeralFresh`, gives you a clean copy of the shipped `TestLab` world every launch. `EphemeralReuse` copies that template once and keeps your changes, under the same `TestLab` / `TestBjorn` names — so switching back to Fresh will wipe them. `Persistent` does the same "copy once and keep" behaviour under separate names (`TestWorldPersistent` / `BjornPersistent`) that Fresh never touches.
 
-| Mode | Behaviour |
-|---|---|
-| `EphemeralFresh` (default) | New world and character from the templates every launch |
-| `EphemeralReuse` | Copy the templates once, keep them afterwards |
-| `Persistent` | Separate, persistent world/character names (`PersistentWorldName`, `PersistentCharacterName`) |
+You can also copy a world you built into the templates folder and set `TemplateWorldFile` to its name, so Fresh launches reset to *your* setup. **Re-bake blank world template** generates a brand-new empty world (seed `TestWorld`) and overwrites the template; it is not a snapshot of the world you were just playing in.
 
-## The shipped world
-
-The world template is a pre-generated Valheim 1.0 world folder with seed `TestWorld`. To regenerate it: **Session > Re-bake blank world template**. The game generates a blank world, saves it as the template and quits. (The template folder carries a `_manifest.txt` listing exactly which files belong to it.)
+Details, config, commands, and a warning about updates replacing custom templates: [[Worlds and Save Modes]].
 
 ## Next
 
+- [[Worlds and Save Modes]] for Fresh, Reuse and Persistent, templates, and a custom resetting world
 - [[Toolbox]] for what the F9 window can do
 - [[Test Cases]] to set up a scenario with one click

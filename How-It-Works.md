@@ -4,11 +4,14 @@ Notes on the game mechanics behind the tool, written down because they were not 
 
 ## Fast boot and clean slate
 
-- On launch the mod deletes the `TestLab` world folder (plus its caches and backups) and the `TestBjorn` character, then recreates them. Only those two names are touched.
+How the three save modes choose names and when they recopy the template is in [[Worlds and Save Modes]]. The mechanics underneath:
+
+- When the main menu loads, the mod deploys the template into `worlds_local` and Fast Boot starts the world. In the default `EphemeralFresh` mode that means deleting the live world folder (plus its caches and backups) and the live character, then recreating them. Only the configured test names are touched (defaults `TestLab` and `TestBjorn`). `EphemeralReuse` and `Persistent` copy the template only when that world is missing.
 - Valheim 1.0 stores a world as a folder (`worlds_local/<Name>/_main.N.fwl2`, `.db2`, `.chunks`, chunk files). A stale folder wins over freshly copied legacy files, so a reset has to delete the folder.
 - The game caches its scan of the save folders; the mod invalidates that cache after copying files.
-- The template is a pre-generated world folder, so there is no world generation or location placement wait. A `_manifest.txt` in the template lists the exact files to copy, so leftovers from older bakes are never deployed.
-- The test character is created through the game's own profile API with no stored player data, so it spawns with the default new-character items only.
+- The template is a pre-generated world folder, so there is no world generation or location placement wait. A `_manifest.txt` in the template lists the exact files to copy, so leftovers from older bakes are never deployed. If the usual templates path is missing, the mod searches the plugin folder for a folder of that name that contains a `_main.*.fwl2` file.
+- With `FreshCharacter` on (the default), the test character is created through the game's own profile API with no stored player data, so it spawns with the default new-character items only.
+- If Fast Boot cannot load a custom-named world or character within 45 seconds, it tries the defaults (`TestLab` / `TestBjorn`) for another 20 seconds. If that also fails, the main menu comes back.
 
 ## Super stations
 

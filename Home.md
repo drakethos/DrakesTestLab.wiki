@@ -11,6 +11,7 @@ Since 0.2.0 it also runs **automated tests** for your mod: JSON suites that set 
 | Page | What is in it |
 |---|---|
 | [[Getting Started]] | Install, what happens on launch, hotkeys, resetting |
+| [[Worlds and Save Modes]] | Fresh, Reuse and Persistent, resets, templates, and making your own resetting world |
 | [[Toolbox]] | Every tab of the F9 toolbox, button by button |
 | [[Your First Test]] | Step by step: a suite, a test, another player, a test hook, the report, running it unattended |
 | [[Automation]] | Reference for automated tests: suites, every step and check, functions, test hooks, command line, results |
@@ -24,7 +25,7 @@ Since 0.2.0 it also runs **automated tests** for your mod: JSON suites that set 
 
 ## Safety
 
-Your real worlds and characters are never touched. The test world is `TestLab` and the character `TestBjorn`; both live next to your real saves and are deleted and recreated on every launch (unless you turn on *Keep world* / *Keep character*).
+Your other worlds and characters are not touched. The default test world is `TestLab` and the character `TestBjorn`; both live next to your real saves and, in the default `EphemeralFresh` mode, are deleted and recreated on every launch (unless you turn on *Keep world* / *Keep character*). Do not give a world you care about those names. See [[Worlds and Save Modes]] for the other modes, custom templates, and how to keep a long-term test world.
 
 ## Links
 

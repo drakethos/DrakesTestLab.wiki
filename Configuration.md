@@ -6,25 +6,28 @@ Every setting lives in `BepInEx/config/com.drakemods.testlab.cfg` (created on fi
 
 | Key | Default | What it does |
 |---|---|---|
-| `Enabled` | `true` | Auto-skip menu and load test world/character. |
+| `Enabled` | `true` | Auto-skip menu and load test world/character. Off leaves you at the normal main menu and does not deploy saves. |
+| `Target` | `LocalWorld` | `LocalWorld` = the local test world. `Server` = join the dedicated test server (see the `[Connect]` section in the cfg, and [[Worlds and Save Modes]]). |
 | `SkipIntro` | `true` | Try to skip intro logos when bootstrapping. |
 | `FailOpenToMenu` | `true` | If fast boot fails, leave the main menu available. |
 
 ## [Save]
 
+Save modes, templates, resets and custom worlds are explained in [[Worlds and Save Modes]].
+
 | Key | Default | What it does |
 |---|---|---|
-| `Mode` | `EphemeralFresh` | EphemeralFresh = new world + character every launch. EphemeralReuse = copy templates once, then keep them. Persistent = separate persistent world/character names. |
-| `EphemeralWorldName` | `TestLab` | World file basename copied into worlds_local for ephemeral modes (e.g. NACHO_WORLD). Empty = TestLab. |
-| `EphemeralCharacterName` | `TestBjorn` | Character file basename copied into characters_local for ephemeral modes (e.g. NACHO_TEST_BOI). Empty = TestBjorn. |
-| `KeepWorld` | `false` | On = do not reset the test world between launches (or on Reset): whatever you built stays. Off = a fresh world every launch. |
-| `KeepCharacter` | `false` | On = do not reset the test character between launches: inventory, skills and position stay. Off = a fresh character every launch. |
-| `FreshCharacter` | `true` | Create a brand-new clean character on every reset instead of copying the template .fch (which carries gear/skills). |
+| `Mode` | `EphemeralFresh` | `EphemeralFresh` = new world and character from the template every launch. `EphemeralReuse` = copy the template once, then keep it, under the same names as Fresh. `Persistent` = the same "copy once and keep" behaviour under separate names that Fresh never touches. |
+| `EphemeralWorldName` | `TestLab` | Live world name for the two ephemeral modes. Fresh mode deletes any existing world with this name on every launch. |
+| `EphemeralCharacterName` | `TestBjorn` | Live character file name for the two ephemeral modes. |
+| `KeepWorld` | `false` | In `EphemeralFresh` only: do not delete and recopy the world on launch or reset. Has no effect in Reuse or Persistent. |
+| `KeepCharacter` | `false` | In `EphemeralFresh` only: do not delete and recopy the character on launch or reset. Has no effect in Reuse or Persistent. |
+| `FreshCharacter` | `true` | When a character is created, make a clean one instead of copying the template `.fch` (which can carry gear and skills). |
 | `CharacterDisplayName` | `Bjorn` | In-game name of the freshly created test character. |
-| `TemplateWorldFile` | `TestLab` | Template world name in Assets/Presets/templates/: a Valheim 1.0 world folder (preferred) or a legacy .fwl/.db pair. Empty = TestLab. |
-| `TemplateCharacterFile` | `MasterBjorn` | Template character basename in Assets/Presets/templates/ (.fch). Empty = MasterBjorn. Falls back if missing. |
-| `PersistentWorldName` | `TestWorldPersistent` | World file basename copied from TemplateWorldFile for Persistent mode. Empty = TestWorldPersistent. |
-| `PersistentCharacterName` | `BjornPersistent` | Character file basename copied from TemplateCharacterFile for Persistent mode. Empty = BjornPersistent. |
+| `TemplateWorldFile` | `TestLab` | Template world name in `Assets/Presets/templates/`: a Valheim 1.0 world folder (preferred) or a legacy `.fwl` / `.db` pair. |
+| `TemplateCharacterFile` | `MasterBjorn` | Template character basename in `Assets/Presets/templates/` (`.fch`). Used only when `FreshCharacter` is off. Falls back to `MasterBjorn` if the named file is missing. |
+| `PersistentWorldName` | `TestWorldPersistent` | Live world name for Persistent mode. The world is copied from `TemplateWorldFile` when it is missing. |
+| `PersistentCharacterName` | `BjornPersistent` | Live character file name for Persistent mode. |
 
 ## [Automation]
 
@@ -106,7 +109,7 @@ Every setting lives in `BepInEx/config/com.drakemods.testlab.cfg` (created on fi
 | Key | Default | What it does |
 |---|---|---|
 | `HijackLogout` | `true` | Intercept logout-to-main-menu. |
-| `LogoutMeansReset` | `true` | Vanilla logout triggers hard reset instead of FejdStartup. |
+| `LogoutMeansReset` | `true` | A vanilla logout triggers the same reset as **Session > Reset world + player**. Quitting the game deletes nothing. |
 | `ShowMenuOnLogout` | `false` | Open test panel on logout instead of immediate reset. |
 
 ## [TestControls]
