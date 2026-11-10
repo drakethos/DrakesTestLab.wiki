@@ -47,7 +47,7 @@ You are probably on an old build that only changed one of your two ids. Update t
 
 ## My custom world did not load
 
-If you set `TemplateWorldFile` or `EphemeralWorldName` to a name of your own and Fast Boot cannot load it within 45 seconds, the mod copies and tries `TestLab` / `TestBjorn` instead. Look for `FastBoot` lines in the log. Check that the template folder exists under `Assets/Presets/templates/<name>/` and contains a `_main.*.fwl2` file. After a Gale or Hexium update the plugin folder is replaced, so a custom template you left there will be gone unless you kept a backup. See [[Worlds and Save Modes]].
+If you set `TemplateWorldFile` or `EphemeralWorldName` to a name of your own and Fast Boot cannot load it within 45 seconds, the mod copies and tries `TestLab` / `TestBjorn` instead. Look for `FastBoot` lines in the log. Check that the template folder exists under `Assets/Presets/templates/<name>/` and contains a `_main.*.fwl2` file. After a Gale or Hexium update the plugin folder is replaced, so a custom template you left there will be gone unless you kept a backup. The full setup steps are in [[BYO World|BYO World (Bring Your Own World)]].
 
 ## A world I care about disappeared
 

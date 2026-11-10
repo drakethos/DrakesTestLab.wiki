@@ -13,7 +13,7 @@ Every setting lives in `BepInEx/config/com.drakemods.testlab.cfg` (created on fi
 
 ## [Save]
 
-Save modes, templates, resets and custom worlds are explained in [[Worlds and Save Modes]].
+Save modes, templates and resets are explained in [[Worlds and Save Modes]]. To use a world you already built as the template, see [[BYO World|BYO World (Bring Your Own World)]].
 
 | Key | Default | What it does |
 |---|---|---|

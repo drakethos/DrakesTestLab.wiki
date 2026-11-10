@@ -58,12 +58,13 @@ Good to know:
 
 The default mode, `EphemeralFresh`, gives you a clean copy of the shipped `TestLab` world every launch. `EphemeralReuse` copies that template once and keeps your changes, under the same `TestLab` / `TestBjorn` names — so switching back to Fresh will wipe them. `Persistent` does the same "copy once and keep" behaviour under separate names (`TestWorldPersistent` / `BjornPersistent`) that Fresh never touches.
 
-You can also copy a world you built into the templates folder and set `TemplateWorldFile` to its name, so Fresh launches reset to *your* setup. **Re-bake blank world template** generates a brand-new empty world (seed `TestWorld`) and overwrites the template; it is not a snapshot of the world you were just playing in.
+To use a world you already built as the template, follow [[BYO World|BYO World (Bring Your Own World)]]. **Re-bake blank world template** generates a brand-new empty world (seed `TestWorld`) and overwrites the template; it is not a snapshot of the world you were just playing in.
 
-Details, config, commands, and a warning about updates replacing custom templates: [[Worlds and Save Modes]].
+Save modes, config and commands: [[Worlds and Save Modes]].
 
 ## Next
 
-- [[Worlds and Save Modes]] for Fresh, Reuse and Persistent, templates, and a custom resetting world
+- [[Worlds and Save Modes]] for Fresh, Reuse and Persistent, resets and templates
+- [[BYO World|BYO World (Bring Your Own World)]] to use a world you already built as the template
 - [[Toolbox]] for what the F9 window can do
 - [[Test Cases]] to set up a scenario with one click

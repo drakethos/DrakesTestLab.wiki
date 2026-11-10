@@ -3,6 +3,7 @@
 - [[Home]]
 - [[Getting Started]]
 - [[Worlds and Save Modes]]
+- [[BYO World|BYO World (Bring Your Own World)]]
 - [[Toolbox]]
 - [[Your First Test]]
 - [[Automation]]

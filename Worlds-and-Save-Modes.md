@@ -2,7 +2,7 @@
 
 DrakesTestLab does not generate a world when you launch. When the main menu loads, the mod copies a **template** world into Valheim's save folder (`worlds_local`) and **Fast Boot** loads it, skipping the Start Game screens.
 
-Which world and character you get, and whether they are recopied every time, is decided by `[Save] Mode`. The default is a clean slate every launch. You can also keep a world around, keep a long-term test world under a separate name, or point the template at a world you built yourself.
+Which world and character you get, and whether they are recopied every time, is decided by `[Save] Mode`. The default is a clean slate every launch. You can also keep a world around, keep a long-term test world under a separate name, or use a world you already built as the template: [[BYO World|BYO World (Bring Your Own World)]].
 
 ## The three save modes
 
@@ -76,50 +76,11 @@ If the usual path is missing (for example a mod manager flattened the zip), the 
 
 You can also ship a **legacy** template as a `.fwl` / `.db` pair directly in the templates folder (for example `MyLab.fwl` and `MyLab.db`). The first load then rebuilds locations and the minimap, which can take a few minutes. A world folder is the better option.
 
-## Make your own resetting world
+## BYO World (Bring Your Own World)
 
-You can point the mod at a world you built, so every Fresh launch and reset gives you a clean copy of *your* setup.
+To use a world you already built as the template, follow the numbered steps on [[BYO World|BYO World (Bring Your Own World)]]: copy the world folder from `worlds_local` into `Assets/Presets/templates/<Name>/`, set `TemplateWorldFile`, pick a mode, and give the live world a unique `EphemeralWorldName` so Fresh cannot wipe a world you care about.
 
-1. Build a world in normal Valheim (or in Reuse / Persistent) until it looks the way you want. Valheim saves it at:
-
-   `%USERPROFILE%\AppData\LocalLow\IronGate\Valheim\worlds_local\<WorldName>\`
-
-2. Copy that whole folder into the mod's templates directory, and give the copy the name you will put in the config (here, `MyLab`):
-
-   `BepInEx/plugins/<the DrakesTestLab folder>/Assets/Presets/templates/MyLab/`
-
-   A `_manifest.txt` is optional. Without one, every file in the folder is copied. Subfolders are never copied, so keep the world files in the folder itself.
-
-3. In `BepInEx/config/com.drakemods.testlab.cfg`:
-
-   ```ini
-   [Save]
-   Mode = EphemeralFresh
-   TemplateWorldFile = MyLab
-   ```
-
-   Use `Mode = EphemeralReuse` instead if you want the template copied once and then kept. To keep Fresh from using the live name `TestLab` (see [Warnings](#warnings) below), set `EphemeralWorldName` to something of your own as well.
-
-4. Restart the game, or press **Reset world + player**. From then on, Fresh launches and resets are a fresh copy of `MyLab`.
-
-### Your own character template
-
-By default a brand-new clean character is created. To start from a character you prepared instead:
-
-1. Copy the `.fch` from `%USERPROFILE%\AppData\LocalLow\IronGate\Valheim\characters_local\` into the templates folder, for example as `MyHero.fch`.
-2. Set:
-
-   ```ini
-   [Save]
-   FreshCharacter = false
-   TemplateCharacterFile = MyHero
-   ```
-
-### Keep a backup of custom templates
-
-Custom templates that live in the plugin folder are **replaced when Gale or Hexium updates the mod**. The whole plugin folder is swapped for the new package, so `MyLab` will disappear unless you have a copy somewhere else (Documents, a backup drive, or similar). Keep a backup, and copy it back after an update.
-
-Re-baking a blank template (below) writes an archive under `BepInEx/config/DrakesTestLab/baked/`. That archive is only created by a re-bake; the mod does not load templates from there on its own.
+Keep a backup of that template folder. A Gale or Hexium update replaces the plugin folder and will remove it. **Re-bake blank world template** (below) is not a snapshot of your world; it would overwrite the template with a brand-new empty one.
 
 ## Re-bake blank world template
 
