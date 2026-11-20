@@ -231,6 +231,18 @@ Everything a test spawns is removed when it ends, unless the step says `"keep": 
 | `peerOwn` | `peer` (`me` = back to you), `target` | Gives an object to her, as if her client had claimed it |
 | `peerSet` | `peer`, `target`, `key`, `value`, `type` (`string`, `int`, `long`, `float`, `bool`), `keepOwner` | Her client writes a value on the object (she takes it over first unless `keepOwner`) |
 | `peerClear` | `peer` (default all) | Forgets what she has received so far |
+| `peerMirror` | `peer`, `on` (default true), `face` (`same` / `me` / degrees), `equipment` (default true) | Her character copies yours every frame: pose, emotes, gear, facing and mod data on your player, plus your animation triggers through her connection. See [Animations](#animations-what-each-client-sees) |
+| `peerPose` | `peer`, `bool` / `float` / `int` (`{ "param": value }`), `trigger` / `triggers`, `speed`, `clear` | Her animator values, written the way her client syncs them |
+| `peerEquip` | `peer`, `right`, `left`, `rightBack`, `leftBack`, `chest`, `legs`, `helmet`, `shoulder`, `utility`, `trinket` (`""` empties a slot) | Items in her hands and armour slots |
+| `peerEmote` | `peer`, `emote` (`wave`, `sit`, `point`, ...) or `stop` | Her emote |
+| `chat` | `text` | **You** type into chat and press Enter: plain text, `/s`, `/w`, `/say`, an emote (`/wave`), or any mod's own command |
+| `peerChat` | `peer`, `text` | **She** types: plain text (say), `/s` `/shout`, `/w` `/whisper`, `/say`, or an emote |
+| `peerPing` | `peer`, position or `to` | Her map ping |
+| `chatClear` | | Forgets the chat record and what virtual players received |
+| `pvp`, `peerPvp` | `on` / `peer`, `on` | Your PvP / hers |
+| `attack` | `target` (her name, a tag), `weapon` (give and equip first), `secondary`, `finish` (default true; `false` returns mid-swing), `wait` | **You** attack with the game's attack code; the hit goes to the target's client |
+| `peerAttack` | `peer`, `target` (default `me`), `weapon` (its damage) or `damage` + `type` (`slash`, `blunt`, `pierce`, `fire`, ...), `ignorePvp` | **She** hits: the RPC_Damage her client's attack sends |
+| `peerHealth` | `peer`, `health`, `max` | Her health (brings a downed player 2 back) |
 
 ## Checks (asserts)
 
@@ -264,6 +276,12 @@ Everything a test spawns is removed when it ends, unless the step says `"keep": 
 | `peerReceived` | `peer`, `method`, `target` (optional), `args` + `types` (`"*"` = any), `count` (at least, default 1), `max` | The server sent her that RPC. `"max": 0` = it must not have arrived |
 | `peerConnected` | `peer`, `expect` | She is (still) connected |
 | `zdoOwner` | `target`, `expect` (`me`, a virtual player's name, `none`) | Which client owns the object right now (not who built it: that is `owner`) |
+| `peerAnim` | `peer`, then `param` + `expect` / `min` / `max`, or `state` (+ `layer`), or `clip` (text in the playing clip's name); `expect: false` inverts state / clip | What her animator is really doing. The detail always lists the clips playing, so a failing check tells you the real names |
+| `chatSeen` | `from` (`me`, her name, `any`), `type` (`say`, `shout`, `whisper`, `ping`, `any`), `contains`, `count` / `max` | A chat line reached **your** chat |
+| `peerHeard` | `peer`, then the same fields | A chat line reached **her** |
+| `emote` | `who` (`me` or her name), `expect` (an emote, or `none`) | Who is doing which emote |
+| `pvp` | `who`, `expect` | Whose PvP is on |
+| `health` | `who`, then `expect` / `min` / `max` (HP), or `hurt` (true / false), or `downed` (player 2 reached 0 HP) | Health after a fight |
 | `crosshair` | compare | The text shown at the crosshair matches: the game's hover text, or a UI Toolkit hover panel that replaces it (DrakeModsLibs' world hover). If it can lag a moment, wait for it: `{ "do": "wait", "until": { "check": "crosshair", "contains": "Workbench" }, "timeout": 3 }` |
 | `screenText` | compare, `under` | Every text the UI shows right now (TextMeshPro, Text and UI Toolkit, rich text removed). `under` limits it to objects whose path contains that text. Use after `uiHover` to read a tooltip |
 
@@ -303,7 +321,47 @@ Some bugs only show up with two players: who owns an object, what one client sen
 - **Writes object data** with `peerSet`, as her client does after changing something it owns. A mod that writes a name or a flag straight onto an object is tested with this.
 - **Lag and loss:** `"latency": 0.2` (seconds each way) and `"drop": 0.1` (share of packages lost) on `peerJoin` test a mod's retry logic.
 
-**What she cannot do:** run her *own* copy of the mods. There is one copy of each mod, its settings and its state, shared with your game, so per-client state (her open windows, her local config) is not separate. Network timing is simulated, not real. Use her for early detection, and keep a real two-player check for releases.
+### Animations: what each client sees
+
+Other players see your pose because your client keeps writing it into your character (the animator values the game
+syncs, your equipment) and sends animation triggers. A virtual player has no client of her own running, so the lab
+writes them for her:
+
+- **Your animation, as she sees it.** `peerMirror` makes her copy your character every frame. Swing, shoot or emote, and
+  her character plays what a second client would render. A mod animation that only plays on its own client (never
+  synced) does not show on her either, which is exactly the multiplayer bug to catch.
+- **Her animation, as you see it.** `peerEquip`, `peerPose` and `peerEmote` drive her directly.
+
+```json
+{ "do": "peerJoin", "name": "Bjornita", "dx": 2, "dz": 0, "as": "bjornita" },
+{ "do": "peerMirror", "peer": "Bjornita" },
+{ "do": "give", "prefab": "ArrowWood", "count": 20 },
+{ "do": "attack", "target": "target", "weapon": "Bow", "finish": false, "wait": 0.4 },
+{ "do": "check", "check": "peerAnim", "peer": "Bjornita", "clip": "Bow", "label": "she shows my bow shot" },
+{ "do": "peerEmote", "peer": "Bjornita", "emote": "wave" },
+{ "do": "check", "check": "peerAnim", "peer": "Bjornita", "clip": "Wave" }
+```
+
+Shipped examples: **DrakesTestLab-Animations** (A-01 emotes, A-02 weapons in hand and a shield block, A-03 your club swing
+and bow shot through the mirror) and **DrakesTestLab-Pose**. Copy a test and swap in your own weapon, emote or animator
+parameters. Weapons that must be loaded first (crossbows) need their reload done before `attack`.
+
+### Chat, emotes and pings
+
+`chat` types into your chat exactly like pressing Enter, so `/s`, `/w`, emotes and any mod's own chat commands run as
+they would for a player. `peerChat` makes her say (`hello`), shout (`/s`), whisper (`/w`) or emote (`/wave`) through
+the same messages a real client sends; `peerPing` pings the map. `chatSeen` checks what reached your chat and
+`peerHeard` what reached hers. Example: **DrakesTestLab-Chat**.
+
+### PvP
+
+`pvp` and `peerPvp` toggle each side. `attack` swings your real weapon at her (the game's own melee or ranged checks
+decide whether it lands); `peerAttack` has her hit you or anything else with a weapon's damage or given numbers. Her
+character applies the game's PvP rule as her own client would, so with PvP off on either side nothing lands. If her
+health reaches 0 she is **downed**: her death is recorded (`"downed": true`) rather than played out, because it would
+run on your game. `peerHealth` brings her back. Example: **DrakesTestLab-Pvp**.
+
+**What she cannot do:** run her *own* copy of the mods. There is one copy of each mod, its settings and its state, shared with your game, so per-client state (her open windows, her local config, a mod's own chat command typed by her) is not separate. Network timing is simulated, not real. Use her for early detection, and keep a real two-player check for releases.
 
 Everything about virtual players is cleaned up when a test ends. The server's permitted list (whitelist) lets them in.
 

@@ -24,6 +24,27 @@ While you record a test, answer a manual check or step through a test, a small *
 - **Kits:** builder kit, combat kit, clear inventory, reset character data.
 - **Skills:** pick a skill, raise by a set amount, max it, or max all skills.
 - **Teleport:** to X,Z (you land on the ground there), to world origin, save the current position and return to it.
+- **Lab gear:** hand out the lab clipboard and glasses (also part of the starting kit, `[Gear] GiveOnSpawn`).
+
+### Lab gear: glasses read, the clipboard writes
+
+- **Lab glasses** (`Drake_LabGlasses`, utility slot, worn on your face): a readout card by the crosshair of anything in
+  sight. Prefab, distance and position, ZDO id and owner, builder, health and support, creature level and faction,
+  item quality / durability / crafter / custom data, chest contents, fuel, door and ward state, sign text, plant growth,
+  the components on the object, the biome and height of bare ground. `[Gear] GlassesRange` (default 60 m).
+- **Lab clipboard** (`Drake_Clipboard`, held): edits what you look at.
+  - **Left click** copies its values: everything the object saves.
+  - **Shift + left click** pastes the newest copy onto what you look at.
+  - **Right click** opens the editor:
+    - fields to change in place: health, max health, level, tamed and name, stack, quality, durability, variant,
+      crafter, sign text, fuel, door state, ward on / off, picked, position and rotation;
+    - a raw view of every saved (ZDO) value, with a filter, editable by type;
+    - Copy values, Paste, Spawn another, Go there, Repair / Heal, Hurt 50%, Destroy.
+  - **Copies** are kept on the clipboard (`config/DrakesTestLab/clipboard.json`): paste one onto another object, spawn a
+    copy with the same values (a chest with the same contents, a creature with the same level), go there, or copy it as
+    text.
+- Test hooks: `testlab.gear.fields`, `testlab.gear.set` (`{"field": "health", "value": "10"}`), `testlab.gear.copy`,
+  `testlab.gear.paste`, plus `give`, `equip`, `target`, `readout`, `note`, `menu`.
 
 ## Rules
 

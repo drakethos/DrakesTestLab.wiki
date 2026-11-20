@@ -52,7 +52,7 @@ See [[Test Cases]]. The shipped `ward-amy-owner` and `play-as-amy` cases are wor
 
 ## Player 2 (a second client)
 
-Bjornita (test player 2, `[Automation] Player2`) can join the test world as a virtual second client: Wards tab > **Connect Bjornita here**, or the `peerJoin` step in a test. She owns her own character and answers what is sent to her with the same mod code a real client runs, so access rules between two players can be tested in one game. See [[Automation]] for the peer steps.
+Bjornita (test player 2, `[Automation] Player2`) can join the test world as a virtual second client: Wards tab > **Connect Bjornita here**, or the `peerJoin` step in a test. She owns her own character and answers what is sent to her with the same mod code a real client runs, so access rules between two players can be tested in one game. Since 0.7 she also animates (copying you with `peerMirror`, or posed directly), chats, emotes, pings and fights in PvP. See [[Automation]] for the peer steps.
 
 ![Bjornita in the test world](https://raw.githubusercontent.com/drakethos/DrakesTestLab/main/docs/images/feature-player2-in-world.png)
 
