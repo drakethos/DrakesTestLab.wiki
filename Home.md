@@ -4,6 +4,8 @@ A **QA bench for Valheim modders**. Launch the game and it skips the menus, wipe
 
 Since 0.2.0 it also runs **automated tests** for your mod: JSON suites that set up the world, act like a player (craft, build, press keys, click windows, play as other players), check the results and write a report with screenshots, from the toolbox or unattended from the command line. Start with **[[Your First Test]]**.
 
+Since 0.8 it also measures **balance**: the [[Combat Lab]] fights real monsters (and Bjornita or Bjorn in PvP) with bots or with you, many times over, and reports win rates, kill times and how many players a fight needs. A whole-game [[Difficulty Database]] ships with it.
+
 ![The test arena](https://raw.githubusercontent.com/drakethos/DrakesTestLab/main/docs/images/arena-house.jpg)
 
 ## Pages
@@ -16,6 +18,9 @@ Since 0.2.0 it also runs **automated tests** for your mod: JSON suites that set 
 | [[Toolbox]] | Every tab of the F9 toolbox, button by button |
 | [[Your First Test]] | Step by step: a suite, a test, another player, a test hook, the report, running it unattended |
 | [[Automation]] | Reference for automated tests: suites, every step and check, functions, test hooks, command line, results |
+| [[Combat Lab]] | Balance testing: fight monsters, Bjornita or Bjorn yourself, run the simulator, read the report |
+| [[Combat Scenarios]] | Write combat tests: loadouts and scenarios, every key, speed and lanes, variants and baselines |
+| [[Difficulty Database]] | The shipped whole-game numbers: win rates, kill times and players needed per creature |
 | [[Recording Tests]] | Play a scenario once and save it as a test; the lab bar and its keys |
 | [[AI Assistants]] | Let Claude, Cursor or a chat assistant write suites and test hooks for your mod |
 | [[Test Cases]] | The JSON test case format: every field, defaults, order of operations, shipped cases |

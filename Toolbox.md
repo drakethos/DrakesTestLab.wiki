@@ -1,6 +1,6 @@
 # The toolbox (F9)
 
-Press **F9** (config `[Dev] MenuKey`). The tabs are grouped down the left side: **Play** (World, Player, Spawn), **Scenario** (Rules, Cases, Wards), **Tests** (Tests, Record) and **Tools** (Inspect, Mods, Log, Session). The header shows what is going on (REC, Testing, Playing as ...). Drag the window by its header, resize it from the bottom-right corner, and use **Opacity** in the header to see the game through it (`[Dev] UiOpacity`). Scrolling the window no longer zooms the camera; `[Dev] UiScale` scales it. Most buttons run the same logic the console commands use, so they work with the dev commands the mod switches on for you.
+Press **F9** (config `[Dev] MenuKey`). The tabs are grouped down the left side: **Play** (World, Player, Spawn), **Scenario** (Rules, Cases, Combat, Wards), **Tests** (Tests, Record) and **Tools** (Inspect, Mods, Log, Session). The header shows what is going on (REC, Testing, Combat, Playing as ...). Drag the window by its header, resize it from the bottom-right corner, and use **Opacity** in the header to see the game through it (`[Dev] UiOpacity`). Scrolling the window no longer zooms the camera; `[Dev] UiScale` scales it. Most buttons run the same logic the console commands use, so they work with the dev commands the mod switches on for you.
 
 ![The lab window at 60% opacity](https://raw.githubusercontent.com/drakethos/DrakesTestLab/main/docs/images/opacity-60.png)
 
@@ -77,6 +77,21 @@ Apply, auto-load and reset test cases. See [[Test Cases]].
 **Save the current setup as a case:** set the dials, fill your bag, build what you need, then save it all as a case. Tick what to include: world (time, weather, keys, bosses), rules, modes, who you play as, where you stand, inventory (with who made each item and its custom data), skills, wards and buildings around you (chests with their contents, signs with their text; the lab's own arena and house are left out) and the mod settings you changed. **Copy JSON** puts it on the clipboard instead.
 
 ![Cases tab](https://raw.githubusercontent.com/drakethos/DrakesTestLab/main/docs/images/tab-cases.png)
+
+## Combat
+
+Fight a monster, Bjornita or Bjorn yourself, run the balance simulator, and look a monster up in the difficulty database. Full guide: [[Combat Lab]].
+
+![Combat tab](https://raw.githubusercontent.com/drakethos/DrakesTestLab/main/docs/images/tab-combat.png)
+
+- **Fight it yourself:** *A monster* (biome, creature, stars 0 to 2, how many, bot teammates and how well they play; the line below shows the [[Difficulty Database]]'s verdict) or *A player (PvP)* (Bjornita or Bjorn, their difficulty: twig, trained, fighter, veteran or rogue, and their gear: the same as yours, a biome preset or any loadout).
+- **You:** *I play* or a bot (to watch), and your gear: *Current gear* (given back when the session ends), a biome preset or any loadout.
+- **Rules:** fights in a row, time limit, player-count scaling (Auto, Vanilla, Off, As 2/3/4). **Start fight** closes the window, takes you to the combat arena and counts down from 3.
+- **Last result:** the tally, *Open report*, *Copy report path*, *Rematch*.
+- **Save my gear as a loadout:** writes `combat/loadouts/<name>.json` from what you carry and wear, your skills and your food.
+- **Simulator: run scenarios:** filter, tick, set the runs, run. While a session runs the tab shows its status and a **Stop** button.
+
+![The Combat tab during a fight](https://raw.githubusercontent.com/drakethos/DrakesTestLab/main/docs/images/combat-tab-running.png)
 
 ## Wards
 

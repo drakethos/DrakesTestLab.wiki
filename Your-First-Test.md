@@ -1,5 +1,7 @@
 # Your first test
 
+> This page is about tests that check your mod **works**. To measure **balance** (win rates, kill times, players needed), see [[Combat Scenarios]].
+
 A step-by-step walkthrough: from nothing to an automated test for your mod that runs by itself and writes a report with
 screenshots. Takes about 15 minutes. The full reference is [[Automation]].
 

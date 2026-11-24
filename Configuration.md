@@ -138,3 +138,19 @@ Save modes, templates and resets are explained in [[Worlds and Save Modes]]. To 
 | `GodMode` | `false` | Enable god mode on local player. |
 | `SkillLevels` | `(empty)` | Skills e.g. run:10,jump:5 |
 | `StartingItems` | `(empty)` | Items e.g. Hammer:1,Wood:50 (inventory only). |
+
+## [Combat]
+
+Combat Lab settings; see [[Combat Lab]]. A scenario's own keys (`timeScale`, `lean`, `autoRuns`) override them.
+
+| Key | Default | What it does |
+|---|---|---|
+| `ArenaRadius` | `26` | Radius in metres of the flat, cleared fighting ground and its ring of unbreakable stakes (20 to 30). |
+| `TimeScale` | `1` | Game clock speed during fights (1 to 4). 3 lanes at 3x is validated against normal play; damage taken then reads about 11% low. |
+| `Lean` | `false` | Draw nothing while fights run (cameras off, no vsync or frame cap, no shadows), so a small GPU spends its time on the simulation. |
+| `AutoRuns` | `true` | Stop a cell early once its numbers are settled (at least 3 fights; win rate within 30 points or 5 unanimous fights; fight time and damage taken within 10%). The scenario's `runs` is then the cap. |
+| `TierSkills` | `meadows=1, bronze=15, blackforest=15, iron=25, swamp=25, silver=35, mountain=35, blackmetal=45, plains=45, mistlands=55, ashlands=65, deepnorth=75` | Starting level of every skill for a loadout that names no skills, by its tier. |
+| `SkillPerQuality` | `5` | Weapon skill and Blocking points per weapon quality above or below 2. |
+| `MaxFightSeconds` | `300` | Hard cap in real seconds for one fight (live fights get at least their time limit plus 30 s). |
+| `MaxRunMinutes` | `240` | Hard cap in real minutes for a whole combat run; the report so far is written (0 = no cap). |
+| `SkipDeathReload` | `true` | Record the player's death and carry on (healed, put back) instead of playing it out. Off to test real deaths and respawns. |
