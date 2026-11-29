@@ -35,6 +35,8 @@ Save modes, templates and resets are explained in [[Worlds and Save Modes]]. To 
 |---|---|---|
 | `RunOnLaunch` | `(empty)` | Run automated test suites by themselves once the world is ready: empty = off, all = every suite, or suite folder names separated by commas. |
 | `QuitWhenDone` | `true` | After a RunOnLaunch run, quit the game with exit code 0 (all passed) or 1 (something failed). Results are in config/DrakesTestLab/results. |
+| `RepeatCount` | `1` | Run a test, a suite or all suites this many times in the same game (1 = once). Range 1–1000. Overridden for one run by the **Repeat (times)** field on F9 > Tests, or by `-testlab-repeat N` on launch. Added in 0.8.2. |
+| `RepeatStopOnFailure` | `false` | With a repeat count above 1: stop the whole repeat run at the first failed test (the report keeps everything done so far). `-testlab-repeat-stop` also turns this on. Added in 0.8.2. |
 | `StepDelay` | `0.25` | Pause in seconds between test steps (0 = as fast as possible; raise it to watch). |
 | `Screenshots` | `Failures` | Screenshots saved with the results: Off, Failures (a test that failed), or Always (proof of every test's end state). Off Failures Always |
 | `KeepRuns` | `5` | How many runs' screenshot folders (results/run-<date>) to keep; older ones are deleted when a run starts. 0 = keep all. |
@@ -48,6 +50,17 @@ Save modes, templates and resets are explained in [[Worlds and Save Modes]]. To 
 | `RecorderPauseKey` | `Alt+F7` | While recording: pause / resume. |
 | `ManualPassKey` | `F7` | At a manual check (checkpoint): it passed. |
 | `ManualFailKey` | `Shift+F7` | At a manual check (checkpoint): it failed. |
+
+How a repeat count is chosen for one run, and what the reports show, is in [[Automation#running]].
+
+## [Logging]
+
+Added in 0.8.2. The lab keeps a ring buffer of BepInEx (and forwarded Unity) log lines for the F9 **Log** tab, for `noErrors` / `log` checks, and for **Export log**. When the buffer is full the newest lines win, and a full buffer costs nothing per new line. Raising `MaxLines` uses about 0.5 KB of memory per line. Both keys can be changed while the game runs (the cfg file or the F1 config manager).
+
+| Key | Default | Range | What it does |
+|---|---|---|---|
+| `MaxLines` | `1500` | 100–500000 | How many log lines the lab keeps. 1500 is the old fixed size; raise it for a debug run of many mods (50k–100k lines is typical). |
+| `UiLines` | `600` | 50–3000 | How many of the newest kept lines the Log tab draws. Separate from `MaxLines` so a big buffer does not slow the window. With a search or source filter on, the whole buffer is searched and the newest matches (up to `UiLines`) are drawn. **Export log** still writes every kept line to `config/DrakesTestLab/logs/log-<time>.txt`. |
 
 ## [Server]
 

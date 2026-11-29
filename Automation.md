@@ -418,7 +418,7 @@ Using them:
 { "check": "hook", "name": "renameit.canRename", "args": { "target": "paper" }, "expect": false }
 ```
 
-Hooks without a name in the attribute are called `<plugin GUID>.<MethodName>`. **F9 > Tests** lists every hook it found. DrakesTestLab registers `testlab.echo`, `testlab.inventoryCount` and `testlab.keyHeld` (`key`: is that key held as the game sees it, e.g. after `holdKey`).
+Hooks without a name in the attribute are called `<plugin GUID>.<MethodName>`. **F9 > Tests** lists every hook it found. DrakesTestLab registers `testlab.echo`, `testlab.inventoryCount` and `testlab.keyHeld` (`key`: is that key held as the game sees it, e.g. after `holdKey`). Since 0.8.2 it also registers `testlab.logLinesKept`, `testlab.logCapacity` and `testlab.logSpam` (`count`: write that many lines through the lab's own log, default 1000), used by the lab's own suites.
 
 ## Running
 
@@ -427,6 +427,7 @@ Hooks without a name in the attribute are called `<plugin GUID>.<MethodName>`. *
 - **Run all**, **Run suite**, **Run** (one test), **Re-run failed**, **Stop** (`F6`).
 - **Step mode:** waits for **Next step** (`F7`) before every step, so you can watch and debug.
 - **Delay between steps:** slow a run down to watch it.
+- **Repeat (times)** (added in 0.8.2): run the chosen test, suite or everything this many times in the same game, to hunt flaky tests and leaks. The field starts at `[Automation] RepeatCount` (default 1 = once). A value that is not a whole number from 1 to 1000 falls back to the config. There is no checkbox for stop-on-failure; that follows `[Automation] RepeatStopOnFailure`, and the hint under the field shows the current setting.
 - Each test shows PASS / FAIL / SKIP, the reason, and **Details** (every check and the step log).
 - Tests run with the toolbox closed so the game takes input; a status bar shows progress. A `checkpoint` reopens the toolbox for your answer.
 
@@ -452,6 +453,8 @@ Or pass them on the command line instead (nothing in the config changes):
 | `-testlab-quit` | Quit when done (also for `RunOnLaunch` from the config) |
 | `-testlab-delay 0.5` | Seconds between steps |
 | `-testlab-screenshots always` | `off`, `failures` or `always` (proof of every test) |
+| `-testlab-repeat N` | Run the whole plan N times in this game (1–1000). Added in 0.8.2. If the switch is omitted, or N is not a whole number of 1 or more, `[Automation] RepeatCount` is used (default 1) |
+| `-testlab-repeat-stop` | Stop the repeat run at the first failed test (same as `[Automation] RepeatStopOnFailure`) |
 
 Start the game normally: it loads the test world, runs the suites, writes the results and quits. Manual-only tests are skipped and checkpoints are recorded as skipped. A script or a scheduled task can launch the game and read the results. The mod itself never starts programs.
 
@@ -466,7 +469,10 @@ Start the game normally: it loads the test world, runs the suites, writes the re
 .\tools\Run-TestLabSuites.ps1 -ProfilePath "$env:APPDATA\r2modmanPlus-local\Valheim\profiles\drakeTest"
 .\tools\Run-TestLabSuites.ps1 -Stay -StepDelay 0.5            # watch it, leave the game open
 .\tools\Run-TestLabSuites.ps1 -Suites DrakesRenameIt -Screenshots Always   # proof screenshots of every test
+.\tools\Run-TestLabSuites.ps1 -Suites "MyMod/flaky-test" -Repeat 20 -RepeatStop   # run that test 20 times, stop at the first failure
 ```
+
+The same flags on the Python runner (`tools/run_testlab_suites.py`): `--repeat 20 --repeat-stop`. `-Repeat 0` / `--repeat 0` (the scripts' default) does not pass `-testlab-repeat`, so the game uses `[Automation] RepeatCount`. The scripts do not pass a repeat switch on a combat run (`-Combat` / `--combat`); combat has its own `-testlab-combat-runs`.
 
 It starts Valheim through Steam with that mod profile and the `-testlab-run` switches (your config is not touched), waits, prints the results and exits with **0** (all passed), **1** (a test failed), **2** (could not start: profile missing, or the game is already running) or **3** (timed out / no results). It never stops a game you started yourself.
 
@@ -493,6 +499,8 @@ Everything goes to `BepInEx/config/DrakesTestLab/results/` in the profile (Gale:
 - `latest.json` and `results-<date>.json`: the same for scripts (status, reason, time, checks, steps, screenshot paths).
 - `latest.md`: a short table.
 - `run-<date>/`: that run's screenshots. PNGs are about 2 MB each, so only the newest `[Automation] KeepRuns` (default 5) runs are kept.
+
+On a repeat run (added in 0.8.2), each result is labelled `iteration x/N`. `latest.html`, `latest.md` and `latest.json` also add an aggregate table: passed / failed / skipped per test, with flaky tests marked (passed in some iterations and failed in others). `latest.json` has a `repeat` block and `iteration` / `iterations` on each test. The count is fixed when the run starts, so a relog or session-reset test cannot make it loop forever. Between iterations the lab drops config overrides, virtual players, held keys and a pending manual check, then waits for the world; if the world does not come back within 180 s the run stops with a failed `Repeat` result.
 
 ### Screenshots (proof mode)
 
@@ -538,3 +546,5 @@ See [[AI Assistants]] for the details.
 - Add `{ "check": "noErrors", "source": "YourMod" }` to every test: it catches most regressions for free.
 - Keep suite `setup` small and put test-specific state in each test's `setup`.
 - When a game or mod update renames a button, use the UI picker to find the new name.
+- To hunt a flaky test, set **Repeat (times)** to 20 on F9 > Tests, or run `.\tools\Run-TestLabSuites.ps1 -Suites "YourSuite/TheTest" -Repeat 20 -RepeatStop`. `-RepeatStop` / `[Automation] RepeatStopOnFailure` ends the run at the first failure. The report's aggregate table marks tests that both passed and failed.
+- A debug run of many mods can write 50k–100k log lines. Raise `[Logging] MaxLines` (see [[Configuration]]) and use **Export log** on the Log tab; the tab itself only draws `[Logging] UiLines` (default 600).

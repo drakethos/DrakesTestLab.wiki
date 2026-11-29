@@ -141,6 +141,7 @@ With the game closed, from the DrakesTestLab repository:
 
 It starts Valheim through Steam with the profile, runs the suite, quits, prints the results and exits with **0** (all
 passed) or **1** (something failed): ready for a build job. `-Attended` runs manual suites (you answer their prompts).
+To run a test 20 times and stop at the first failure (added in 0.8.2): `-Repeat 20 -RepeatStop` (Python: `--repeat 20 --repeat-stop`). See [[Automation]].
 
 ## Tips that save time
 

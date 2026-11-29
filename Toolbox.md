@@ -117,7 +117,7 @@ Every loaded plugin with its version and GUID (copy button), and **Reload all mo
 
 ![Log tab](https://raw.githubusercontent.com/drakethos/DrakesTestLab/main/docs/images/tab-log.png)
 
-The BepInEx log live. Filter by errors, warnings and info, by source (each mod is its own source, so a mod's errors are one click away) and by text. Click a line to copy it. The tab title shows the error count.
+The BepInEx log live. Filter by errors, warnings and info, by source (each mod is its own source, so a mod's errors are one click away) and by text. With a search or source filter on, the whole kept buffer is searched; the window still draws at most `[Logging] UiLines` (default 600) so a big buffer does not slow it down. Click a line to copy it. The tab title shows the error count. **Export log** (added in 0.8.2) writes every kept line (not just what is drawn, and ignoring the tab's filters) to `config/DrakesTestLab/logs/log-<time>.txt`. How many lines are kept is `[Logging] MaxLines` (default 1500, range 100–500000); both settings can be changed while the game runs. See [[Configuration]].
 
 ## Session
 
@@ -145,6 +145,7 @@ Runs the automated test suites (see [[Your First Test]] and [[Automation]]).
 
 - **Run all**, **Re-run failed**, **Reload** (re-reads the suite files and the test hooks mods expose), **Stop** (`F6`).
 - **Step mode:** waits for **Next step** (`F7`) before every step. **Delay between steps** slows a run down to watch it.
+- **Repeat (times)** (added in 0.8.2): run the chosen test, suite or everything this many times in the same game. Defaults to `[Automation] RepeatCount` (1 = once). Stop-on-failure follows `[Automation] RepeatStopOnFailure`. See [[Automation]].
 - **Screenshots:** Off / Failures / Always (proof of every test's end state).
 - **Suites:** each with its required mods (or why it is skipped) and **Run suite**; each test with **Run** and **Details** (every check and the step log).
 - **Last run:** the summary and the path of `results/latest.html` (copy button).

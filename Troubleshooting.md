@@ -60,6 +60,10 @@ If you set `TemplateWorldFile` or `EphemeralWorldName` to a name of your own and
 - A public listing needs a password of 5+ characters.
 - Guests do not need DrakesTestLab; they need the same Valheim version and any mods that change the world.
 
+## The Log tab is missing lines from a long debug run
+
+The lab only keeps the last `[Logging] MaxLines` lines (default 1500) in a ring buffer; a debug run of many mods can write 50k–100k lines and overflow that in seconds. Raise `MaxLines` to 50000–100000 (up to 500000; about 0.5 KB of memory per line) in `com.drakemods.testlab.cfg` — it takes effect while the game is running. The Log tab only *draws* the newest `[Logging] UiLines` (default 600), even when more are kept; turn on a search or source filter to search the whole buffer, and use **Export log** to write every kept line to `config/DrakesTestLab/logs/log-<time>.txt`. `noErrors` and `log` checks also read this buffer, so a cap that is too small can drop the line you care about. Added in 0.8.2. See [[Configuration]].
+
 ## Reporting a bug
 
 Open an issue at https://github.com/drakethos/DrakesTestLab/issues with your `BepInEx/LogOutput.log`, what you did, and which other mods you run.
