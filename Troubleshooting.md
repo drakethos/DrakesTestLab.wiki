@@ -67,3 +67,11 @@ The lab only keeps the last `[Logging] MaxLines` lines (default 1500) in a ring 
 ## Reporting a bug
 
 Open an issue at https://github.com/drakethos/DrakesTestLab/issues with your `BepInEx/LogOutput.log`, what you did, and which other mods you run.
+
+## Clicks in the lab windows land a little off (Linux)
+
+Fixed in the release after 0.8.2. It happened with the game in borderless fullscreen at a resolution below the screen's
+(Settings > Graphics, e.g. 1280x696 on a 1366x768 laptop screen): the picture is stretched to fill the screen, and the
+lab windows received the mouse unscaled, so a click landed off, more toward the bottom right. The game's own menus were
+not affected. The lab windows now use the game's own pointer. If a click still lands off, set the game to your screen's
+native resolution and tell us which window it was; `[Dev] LabWindowsUseGamePointer = false` turns the fix off to compare.
